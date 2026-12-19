@@ -1,0 +1,7 @@
+# Consolidated V17 QA checklist
+
+Merged V13 build fix and V14, V15, V16, V17 patches in chronological order. Latest uploaded Postman collection: 134 examples, 105 unique method/path templates, all present in 106-entry catalog. Static npm test passed. Dependency installation blocked by unavailable npm cache/network; build and browser tests not run here. No backend changes.
+
+For each role (admin, manager, employee), verify login, correct role, dashboard, allowed navigation, direct URL restrictions, logout. For every accessible module in API_ENDPOINT_MATRIX.csv, check list, empty state, detail drawer, filters, pagination, date/status formatting, nested data, names instead of IDs where available, desktop/tablet/mobile, console and network errors. Verify allowed writes with approved disposable records only; verify forbidden writes on a test environment. Check task dynamic answers, GPS, proof and OTP, beat progress, order items/payments, targets, site stays, attendance and expense uploads. Record pass/fail/not applicable and screenshot for each case.
+
+Known limitations: generic module screens and JSON array entry remain in some workflows; no complete bespoke UI for all modules, not all IDs resolve to names, catalog roles are not verified against current live authorization. Static checks do not validate full payload semantics or successful writes. Existing live smoke script covers only a subset of read endpoints. No authenticated browser tests have been run.

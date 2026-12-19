@@ -1,0 +1,2 @@
+# FieldSphere V14 UI patch
+Apply over V13 build-fix source. Keeps existing API catalog, routing, marketing and operations. Branded workspace, preferred record columns, details drawer, client map, empty states and URL normalization. No new backend endpoints. Static catalog and Postman tests passed; TypeScript transpile syntax checked, full build and authenticated browser testing not performed. Generic operation forms remain. Apply on a clean Git branch and run npm test, npm run typecheck, npm run build before deploying.

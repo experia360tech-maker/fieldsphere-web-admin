@@ -1,0 +1,4079 @@
+[
+  {
+    "id": "GET /employees",
+    "method": "GET",
+    "path": "/employees",
+    "module": "people",
+    "label": "Employee directory",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /employees",
+    "method": "POST",
+    "path": "/employees",
+    "module": "people",
+    "label": "Add Employee",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "email",
+        "type": "email",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "employee_code",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "password",
+        "type": "password",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "role",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "team_id",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "manager_id",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /employees/import",
+    "method": "POST",
+    "path": "/employees/import",
+    "module": "people",
+    "label": "Bulk employee import",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "employees",
+        "type": "array",
+        "required": false,
+        "exampleShape": []
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /employees/{id}",
+    "method": "GET",
+    "path": "/employees/{id}",
+    "module": "people",
+    "label": "Employee profile",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /employees/{id}",
+    "method": "PATCH",
+    "path": "/employees/{id}",
+    "module": "people",
+    "label": "Update designation",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "department",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "designation",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /teams",
+    "method": "GET",
+    "path": "/teams",
+    "module": "teams",
+    "label": "List teams",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /teams",
+    "method": "POST",
+    "path": "/teams",
+    "module": "teams",
+    "label": "Create team",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "DELETE /teams/{id}",
+    "method": "DELETE",
+    "path": "/teams/{id}",
+    "module": "teams",
+    "label": "Remove team",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /teams/{id}",
+    "method": "PATCH",
+    "path": "/teams/{id}",
+    "module": "teams",
+    "label": "Rename team",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /attendance",
+    "method": "GET",
+    "path": "/attendance",
+    "module": "attendance",
+    "label": "Attendance history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /attendance/check-in",
+    "method": "POST",
+    "path": "/attendance/check-in",
+    "module": "attendance",
+    "label": "Check in",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "note",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [
+      "photo"
+    ],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /attendance/check-out",
+    "method": "POST",
+    "path": "/attendance/check-out",
+    "module": "attendance",
+    "label": "Check out",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "note",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [
+      "photo"
+    ],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /attendance/report",
+    "method": "GET",
+    "path": "/attendance/report",
+    "module": "attendance",
+    "label": "Daily attendance",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /attendance/{id}/photos/check_in",
+    "method": "GET",
+    "path": "/attendance/{id}/photos/check_in",
+    "module": "attendance",
+    "label": "View check-in photo",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "GET /attendance/{id}/photos/check_out",
+    "method": "GET",
+    "path": "/attendance/{id}/photos/check_out",
+    "module": "attendance",
+    "label": "Check-out photo",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "GET /attendance/shifts",
+    "method": "GET",
+    "path": "/attendance/shifts",
+    "module": "shifts",
+    "label": "Roster",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "from",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /attendance/shifts",
+    "method": "POST",
+    "path": "/attendance/shifts",
+    "module": "shifts",
+    "label": "Schedule",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "work_date",
+        "type": "date",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "start",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "end",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "full_minutes",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "half_minutes",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "DELETE /attendance/shifts/{id}",
+    "method": "DELETE",
+    "path": "/attendance/shifts/{id}",
+    "module": "shifts",
+    "label": "Delete unused shift",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /attendance/corrections",
+    "method": "GET",
+    "path": "/attendance/corrections",
+    "module": "corrections",
+    "label": "Correction inbox",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "PATCH /attendance/corrections/{id}",
+    "method": "PATCH",
+    "path": "/attendance/corrections/{id}",
+    "module": "corrections",
+    "label": "Approve correction",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "review_note",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /attendance/{id}/corrections",
+    "method": "POST",
+    "path": "/attendance/{id}/corrections",
+    "module": "corrections",
+    "label": "Request a correction",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "check_in_at",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "check_out_at",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "reason",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /locations",
+    "method": "POST",
+    "path": "/locations",
+    "module": "tracking",
+    "label": "Send GPS point",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "accuracy_m",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /locations/history",
+    "method": "GET",
+    "path": "/locations/history",
+    "module": "tracking",
+    "label": "Travel timeline",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "timezone",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /locations/latest",
+    "method": "GET",
+    "path": "/locations/latest",
+    "module": "tracking",
+    "label": "Last known position",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /locations/live",
+    "method": "GET",
+    "path": "/locations/live",
+    "module": "tracking",
+    "label": "Live positions",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /locations/settings",
+    "method": "GET",
+    "path": "/locations/settings",
+    "module": "tracking",
+    "label": "Sampling interval",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /locations/settings",
+    "method": "PATCH",
+    "path": "/locations/settings",
+    "module": "tracking",
+    "label": "Change GPS interval",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "location_interval_seconds",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /locations/geofences",
+    "method": "GET",
+    "path": "/locations/geofences",
+    "module": "geofences",
+    "label": "List geofences",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "site_type",
+        "type": "text",
+        "required": false,
+        "options": [
+          "office",
+          "warehouse",
+          "customer",
+          "other"
+        ]
+      },
+      {
+        "key": "site_group",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /locations/geofences",
+    "method": "POST",
+    "path": "/locations/geofences",
+    "module": "geofences",
+    "label": "Create geofence",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "radius_m",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "site_type",
+        "type": "text",
+        "required": false,
+        "options": [
+          "office",
+          "warehouse",
+          "customer",
+          "other"
+        ]
+      },
+      {
+        "key": "site_group",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "DELETE /locations/geofences/{id}",
+    "method": "DELETE",
+    "path": "/locations/geofences/{id}",
+    "module": "geofences",
+    "label": "Delete geofence",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /tasks",
+    "method": "GET",
+    "path": "/tasks",
+    "module": "tasks",
+    "label": "My assignments",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "select",
+        "options": [
+          "mine",
+          "team"
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /tasks",
+    "method": "POST",
+    "path": "/tasks",
+    "module": "tasks",
+    "label": "Assign task with OTP and GPS",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "assigned_to",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "priority",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "due_at",
+        "type": "datetime-local",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "geofence_id",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "require_otp",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "fields",
+        "type": "array",
+        "required": false,
+        "exampleShape": []
+      },
+      {
+        "key": "require_proof",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /tasks/alerts",
+    "method": "GET",
+    "path": "/tasks/alerts",
+    "module": "tasks",
+    "label": "Overdue alerts",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /tasks/bulk",
+    "method": "POST",
+    "path": "/tasks/bulk",
+    "module": "tasks",
+    "label": "Assign tasks in bulk",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "assigned_to",
+        "type": "array",
+        "required": true,
+        "exampleShape": []
+      },
+      {
+        "key": "require_proof",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "require_otp",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "fields",
+        "type": "array",
+        "required": false,
+        "exampleShape": []
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /tasks/report",
+    "method": "GET",
+    "path": "/tasks/report",
+    "module": "tasks",
+    "label": "Team task report",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "scope",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /tasks/{id}",
+    "method": "GET",
+    "path": "/tasks/{id}",
+    "module": "tasks",
+    "label": "Task detail",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /tasks/{id}",
+    "method": "PATCH",
+    "path": "/tasks/{id}",
+    "module": "tasks",
+    "label": "Start task",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /tasks/{id}",
+    "method": "PUT",
+    "path": "/tasks/{id}",
+    "module": "tasks",
+    "label": "Update",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /tasks/{id}/complete",
+    "method": "POST",
+    "path": "/tasks/{id}/complete",
+    "module": "tasks",
+    "label": "Complete with GPS and OTP",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "otp",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "answers",
+        "type": "json",
+        "required": false,
+        "exampleShape": {}
+      }
+    ],
+    "files": [
+      "proof"
+    ],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /tasks/{id}/otp",
+    "method": "POST",
+    "path": "/tasks/{id}/otp",
+    "module": "tasks",
+    "label": "Issue completion code",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /tasks/{id}/proof",
+    "method": "GET",
+    "path": "/tasks/{id}/proof",
+    "module": "tasks",
+    "label": "Download task proof",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "GET /clients",
+    "method": "GET",
+    "path": "/clients",
+    "module": "clients",
+    "label": "Customer directory",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "q",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /clients",
+    "method": "POST",
+    "path": "/clients",
+    "module": "clients",
+    "label": "Create customer",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "owner_id",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "company",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "visit_radius_m",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "custom_fields",
+        "type": "json",
+        "required": false,
+        "exampleShape": {}
+      },
+      {
+        "key": "email",
+        "type": "email",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "phone",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "address",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "notes",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /clients/map",
+    "method": "GET",
+    "path": "/clients/map",
+    "module": "clients",
+    "label": "Customer map",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /clients/{id}",
+    "method": "GET",
+    "path": "/clients/{id}",
+    "module": "clients",
+    "label": "Customer profile",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /clients/{id}",
+    "method": "PATCH",
+    "path": "/clients/{id}",
+    "module": "clients",
+    "label": "Edit contact",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "phone",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /clients/{id}",
+    "method": "PUT",
+    "path": "/clients/{id}",
+    "module": "clients",
+    "label": "Update customer",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "address",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /clients/{id}/activity",
+    "method": "GET",
+    "path": "/clients/{id}/activity",
+    "module": "clients",
+    "label": "Customer activity",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /client-plans",
+    "method": "GET",
+    "path": "/client-plans",
+    "module": "plans",
+    "label": "View calendar",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "PATCH /client-plans/{id}",
+    "method": "PATCH",
+    "path": "/client-plans/{id}",
+    "module": "plans",
+    "label": "Reschedule visit",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "scheduled_at",
+        "type": "datetime-local",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /clients/{id}/plans",
+    "method": "POST",
+    "path": "/clients/{id}/plans",
+    "module": "plans",
+    "label": "Plan a visit",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "scheduled_at",
+        "type": "datetime-local",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /visits",
+    "method": "GET",
+    "path": "/visits",
+    "module": "visits",
+    "label": "Visit history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /visits",
+    "method": "POST",
+    "path": "/visits",
+    "module": "visits",
+    "label": "Check in at customer",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "plan_id",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "notes",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "beat_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [
+      "photo"
+    ],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /visits/{id}",
+    "method": "GET",
+    "path": "/visits/{id}",
+    "module": "visits",
+    "label": "Visit detail",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /visits/{id}/check-out",
+    "method": "POST",
+    "path": "/visits/{id}/check-out",
+    "module": "visits",
+    "label": "Check out of visit",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "outcome",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /visits/{id}/photo",
+    "method": "GET",
+    "path": "/visits/{id}/photo",
+    "module": "visits",
+    "label": "Get visit photo",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "GET /leaves",
+    "method": "GET",
+    "path": "/leaves",
+    "module": "leaves",
+    "label": "Approval queue",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "select",
+        "options": [
+          "mine",
+          "team"
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /leaves",
+    "method": "POST",
+    "path": "/leaves",
+    "module": "leaves",
+    "label": "Apply for leave",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "leave_type",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "start_date",
+        "type": "date",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "end_date",
+        "type": "date",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "reason",
+        "type": "textarea",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /leaves/balances",
+    "method": "GET",
+    "path": "/leaves/balances",
+    "module": "leaves",
+    "label": "Leave balance",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "year",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /leaves/calendar",
+    "method": "GET",
+    "path": "/leaves/calendar",
+    "module": "leaves",
+    "label": "Team calendar",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "from",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "GET /leaves/{id}",
+    "method": "GET",
+    "path": "/leaves/{id}",
+    "module": "leaves",
+    "label": "Leave details",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /leaves/{id}/cancel",
+    "method": "POST",
+    "path": "/leaves/{id}/cancel",
+    "module": "leaves",
+    "label": "Cancel future leave",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "note",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /leaves/{id}/review",
+    "method": "PATCH",
+    "path": "/leaves/{id}/review",
+    "module": "leaves",
+    "label": "Approve as manager",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /leaves/policies",
+    "method": "GET",
+    "path": "/leaves/policies",
+    "module": "leave-policies",
+    "label": "Available leave types",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /leaves/policies",
+    "method": "POST",
+    "path": "/leaves/policies",
+    "module": "leave-policies",
+    "label": "Create two-step leave policy",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "leave_type",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "annual_days",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "two_step",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /leaves/policies/{id}",
+    "method": "PATCH",
+    "path": "/leaves/policies/{id}",
+    "module": "leave-policies",
+    "label": "Adjust allowance",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "annual_days",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /expenses",
+    "method": "GET",
+    "path": "/expenses",
+    "module": "expenses",
+    "label": "Review queue",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "select",
+        "options": [
+          "mine",
+          "team"
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /expenses",
+    "method": "POST",
+    "path": "/expenses",
+    "module": "expenses",
+    "label": "Submit mileage claim",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "category",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "expense_date",
+        "type": "date",
+        "required": true,
+        "exampleShape": null
+      },
+      {
+        "key": "vehicle",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "distance_source",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "distance_km",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [
+      "receipt"
+    ],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /expenses/report",
+    "method": "GET",
+    "path": "/expenses/report",
+    "module": "expenses",
+    "label": "Expense report",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "scope",
+        "type": "select",
+        "options": [
+          "mine",
+          "team"
+        ],
+        "required": false
+      },
+      {
+        "key": "from",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /expenses/{id}",
+    "method": "GET",
+    "path": "/expenses/{id}",
+    "module": "expenses",
+    "label": "Claim details",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /expenses/{id}/receipt",
+    "method": "GET",
+    "path": "/expenses/{id}/receipt",
+    "module": "expenses",
+    "label": "Download receipt",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "PATCH /expenses/{id}/review",
+    "method": "PATCH",
+    "path": "/expenses/{id}/review",
+    "module": "expenses",
+    "label": "Approve as manager",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /expenses/policies",
+    "method": "GET",
+    "path": "/expenses/policies",
+    "module": "expense-policies",
+    "label": "List policies",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /expenses/policies",
+    "method": "POST",
+    "path": "/expenses/policies",
+    "module": "expense-policies",
+    "label": "Add mileage policy",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "category",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "vehicle_rates",
+        "type": "json",
+        "required": false,
+        "exampleShape": {}
+      },
+      {
+        "key": "two_step",
+        "type": "boolean",
+        "required": false,
+        "exampleShape": null
+      },
+      {
+        "key": "daily_limit",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /expenses/policies/{id}",
+    "method": "PATCH",
+    "path": "/expenses/policies/{id}",
+    "module": "expense-policies",
+    "label": "Set claim limit",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "claim_limit",
+        "type": "number",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /dashboard",
+    "method": "GET",
+    "path": "/dashboard",
+    "module": "reports",
+    "label": "Dashboard and gate",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "date",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "text",
+        "required": false,
+        "options": [
+          "mine",
+          "team"
+        ]
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /reports/daily",
+    "method": "GET",
+    "path": "/reports/daily",
+    "module": "reports",
+    "label": "Scheduled report",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": []
+  },
+  {
+    "id": "GET /reports/export",
+    "method": "GET",
+    "path": "/reports/export",
+    "module": "reports",
+    "label": "Download CSV",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": true,
+    "query": [
+      {
+        "key": "from",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "format",
+        "type": "select",
+        "options": [
+          "csv",
+          "excel"
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /reports/performance",
+    "method": "GET",
+    "path": "/reports/performance",
+    "module": "reports",
+    "label": "Performance report",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "from",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "GET /company",
+    "method": "GET",
+    "path": "/company",
+    "module": "company",
+    "label": "Company",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /company",
+    "method": "PATCH",
+    "path": "/company",
+    "module": "company",
+    "label": "Rename company",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "DELETE /push/device",
+    "method": "DELETE",
+    "path": "/push/device",
+    "module": "devices",
+    "label": "Unregister FCM device",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /push/device",
+    "method": "PUT",
+    "path": "/push/device",
+    "module": "devices",
+    "label": "Register FCM device",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "token",
+        "type": "text",
+        "required": false,
+        "exampleShape": null
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "module": "auth",
+    "label": "Login",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /logout",
+    "method": "POST",
+    "path": "/logout",
+    "module": "auth",
+    "label": "Logout",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /me",
+    "method": "GET",
+    "path": "/me",
+    "module": "auth",
+    "label": "Profile",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /health",
+    "method": "GET",
+    "path": "/health",
+    "module": "devices",
+    "label": "API health",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /beats",
+    "method": "GET",
+    "path": "/beats",
+    "module": "beats",
+    "label": "Daily routes",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "work_date",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /beats",
+    "method": "POST",
+    "path": "/beats",
+    "module": "beats",
+    "label": "Assign route",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "work_date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "client_ids",
+        "type": "array",
+        "required": true
+      },
+      {
+        "key": "optimize",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "key": "repeat",
+        "type": "text",
+        "required": false,
+        "options": [
+          "daily",
+          "weekly"
+        ]
+      },
+      {
+        "key": "occurrences",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /beats/{id}",
+    "method": "GET",
+    "path": "/beats/{id}",
+    "module": "beats",
+    "label": "Route details",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /beats/{id}/cancel",
+    "method": "POST",
+    "path": "/beats/{id}/cancel",
+    "module": "beats",
+    "label": "Cancel route",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /product-categories",
+    "method": "GET",
+    "path": "/product-categories",
+    "module": "categories",
+    "label": "Category directory",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /product-categories",
+    "method": "POST",
+    "path": "/product-categories",
+    "module": "categories",
+    "label": "Create category",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "is_active",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "PATCH /product-categories/{id}",
+    "method": "PATCH",
+    "path": "/product-categories/{id}",
+    "module": "categories",
+    "label": "Edit category",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "is_active",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "module": "products",
+    "label": "Product directory",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "category_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /products",
+    "method": "POST",
+    "path": "/products",
+    "module": "products",
+    "label": "Create product",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "category_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "sku",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "price_paise",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "max_discount_percent",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "is_active",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "PATCH /products/{id}",
+    "method": "PATCH",
+    "path": "/products/{id}",
+    "module": "products",
+    "label": "Edit product",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "category_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "sku",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "price_paise",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "max_discount_percent",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "is_active",
+        "type": "boolean",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /orders",
+    "method": "GET",
+    "path": "/orders",
+    "module": "orders",
+    "label": "Order history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "from",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /orders",
+    "method": "POST",
+    "path": "/orders",
+    "module": "orders",
+    "label": "Book order",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "reference",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "items",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /orders/{id}",
+    "method": "GET",
+    "path": "/orders/{id}",
+    "module": "orders",
+    "label": "Order details",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "POST /orders/{id}/payments",
+    "method": "POST",
+    "path": "/orders/{id}/payments",
+    "module": "orders",
+    "label": "Record received payment",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "amount_paise",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "method",
+        "type": "text",
+        "required": true,
+        "options": [
+          "cash",
+          "upi",
+          "card",
+          "bank_transfer",
+          "cheque"
+        ]
+      },
+      {
+        "key": "reference",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /reports/sales",
+    "method": "GET",
+    "path": "/reports/sales",
+    "module": "sales",
+    "label": "Sales report",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "from",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "client_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /targets",
+    "method": "GET",
+    "path": "/targets",
+    "module": "targets",
+    "label": "Target progress",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "period",
+        "type": "text",
+        "required": true,
+        "options": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "type": "text",
+        "required": false,
+        "options": [
+          "employees",
+          "teams"
+        ]
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "team_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "PATCH /targets",
+    "method": "PATCH",
+    "path": "/targets",
+    "module": "targets",
+    "label": "Set or revise goal",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "period",
+        "type": "text",
+        "required": true,
+        "options": [
+          "daily",
+          "weekly",
+          "monthly"
+        ]
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "team_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "sales_paise",
+        "type": "json",
+        "required": false
+      },
+      {
+        "key": "collections_paise",
+        "type": "json",
+        "required": false
+      },
+      {
+        "key": "visits",
+        "type": "json",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /locations/site-stays",
+    "method": "GET",
+    "path": "/locations/site-stays",
+    "module": "site-stays",
+    "label": "Site stay history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "query": [
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "geofence_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "site_type",
+        "type": "text",
+        "required": false,
+        "options": [
+          "office",
+          "warehouse",
+          "customer",
+          "other"
+        ]
+      },
+      {
+        "key": "site_group",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "PATCH /locations/geofences/{id}",
+    "method": "PATCH",
+    "path": "/locations/geofences/{id}",
+    "module": "geofences",
+    "label": "Edit site",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "latitude",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "longitude",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "radius_m",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "site_type",
+        "type": "text",
+        "required": false,
+        "options": [
+          "office",
+          "warehouse",
+          "customer",
+          "other"
+        ]
+      },
+      {
+        "key": "site_group",
+        "type": "json",
+        "required": false
+      }
+    ],
+    "query": [],
+    "files": [],
+    "download": false
+  },
+  {
+    "id": "GET /payslips",
+    "method": "GET",
+    "path": "/payslips",
+    "module": "payroll",
+    "label": "Payslip history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "month",
+        "type": "month",
+        "required": false
+      },
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /payslips/{id}",
+    "method": "GET",
+    "path": "/payslips/{id}",
+    "module": "payroll",
+    "label": "Payslip detail",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /payslips",
+    "method": "PUT",
+    "path": "/payslips",
+    "module": "payroll",
+    "label": "Save payslip draft",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "month",
+        "type": "month",
+        "required": true
+      },
+      {
+        "key": "version",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "base_paise",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "overtime_minutes",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "hourly_rate_paise",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "incentives_paise",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "deductions_paise",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /payslips/{id}/publish",
+    "method": "POST",
+    "path": "/payslips/{id}/publish",
+    "module": "payroll",
+    "label": "Publish payslip permanently",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "version",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /inventory/stock",
+    "method": "GET",
+    "path": "/inventory/stock",
+    "module": "inventory",
+    "label": "Stock and alerts",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "warehouse_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "product_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "low",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /inventory/warehouses",
+    "method": "GET",
+    "path": "/inventory/warehouses",
+    "module": "inventory",
+    "label": "Warehouses",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /inventory/warehouses",
+    "method": "POST",
+    "path": "/inventory/warehouses",
+    "module": "inventory",
+    "label": "Add warehouse",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /inventory/threshold",
+    "method": "PUT",
+    "path": "/inventory/threshold",
+    "module": "inventory",
+    "label": "Set threshold (enter null to disable)",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "warehouse_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "product_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "threshold",
+        "type": "nullable",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /inventory/movements",
+    "method": "GET",
+    "path": "/inventory/movements",
+    "module": "inventory",
+    "label": "Movement history",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "warehouse_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "product_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /inventory/movements",
+    "method": "POST",
+    "path": "/inventory/movements",
+    "module": "inventory",
+    "label": "Record movement",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "product_id",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "quantity",
+        "type": "number",
+        "required": true
+      },
+      {
+        "key": "reference",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "from_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "to_id",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /leads",
+    "method": "GET",
+    "path": "/leads",
+    "module": "leads",
+    "label": "Find leads",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "owner_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "stage",
+        "type": "text",
+        "required": false,
+        "options": [
+          "new",
+          "contacted",
+          "qualified",
+          "converted",
+          "lost"
+        ]
+      },
+      {
+        "key": "due_by",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /leads/pipeline",
+    "method": "GET",
+    "path": "/leads/pipeline",
+    "module": "leads",
+    "label": "Pipeline",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /leads",
+    "method": "POST",
+    "path": "/leads",
+    "module": "leads",
+    "label": "Add prospect",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "company",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "phone",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "email",
+        "type": "email",
+        "required": false
+      },
+      {
+        "key": "source",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "owner_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "next_follow_up",
+        "type": "date",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /leads/{id}",
+    "method": "GET",
+    "path": "/leads/{id}",
+    "module": "leads",
+    "label": "Lead and follow-ups",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "PATCH /leads/{id}",
+    "method": "PATCH",
+    "path": "/leads/{id}",
+    "module": "leads",
+    "label": "Edit lead",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "company",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "phone",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "email",
+        "type": "email",
+        "required": false
+      },
+      {
+        "key": "source",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "owner_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "stage",
+        "type": "text",
+        "required": false,
+        "options": [
+          "contacted",
+          "qualified",
+          "lost"
+        ]
+      },
+      {
+        "key": "lost_reason",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /leads/{id}/follow-ups",
+    "method": "POST",
+    "path": "/leads/{id}/follow-ups",
+    "module": "leads",
+    "label": "Log contact (blank date clears follow-up)",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "note",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "next_follow_up",
+        "type": "date",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /leads/{id}/convert",
+    "method": "POST",
+    "path": "/leads/{id}/convert",
+    "module": "leads",
+    "label": "Convert lead to client",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /companies/register",
+    "method": "POST",
+    "path": "/companies/register",
+    "module": "registration",
+    "label": "Register company",
+    "roles": [
+      "public"
+    ],
+    "fields": [
+      {
+        "key": "company_name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "admin_name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "email",
+        "type": "email",
+        "required": true
+      },
+      {
+        "key": "password",
+        "type": "password",
+        "required": true
+      },
+      {
+        "key": "password_confirmation",
+        "type": "password",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /me/permissions",
+    "method": "GET",
+    "path": "/me/permissions",
+    "module": "permissions",
+    "label": "My access",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /roles",
+    "method": "GET",
+    "path": "/roles",
+    "module": "roles",
+    "label": "Roles and permissions",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /roles",
+    "method": "POST",
+    "path": "/roles",
+    "module": "roles",
+    "label": "Create role",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "permissions",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /roles/{id}",
+    "method": "PUT",
+    "path": "/roles/{id}",
+    "module": "roles",
+    "label": "Edit role",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "permissions",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PUT /employees/{user}/custom-role",
+    "method": "PUT",
+    "path": "/employees/{user}/custom-role",
+    "module": "roles",
+    "label": "Assign or remove role",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "custom_role_id",
+        "type": "nullable",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "DELETE /roles/{id}",
+    "method": "DELETE",
+    "path": "/roles/{id}",
+    "module": "roles",
+    "label": "Delete role",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /travel",
+    "method": "GET",
+    "path": "/travel",
+    "module": "travel",
+    "label": "Trip history",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "user_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "options": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled",
+          "settled"
+        ]
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /travel",
+    "method": "POST",
+    "path": "/travel",
+    "module": "travel",
+    "label": "Request trip",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "origin",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "destination",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "purpose",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "start_date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "end_date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "requested_advance_paise",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /travel/{id}",
+    "method": "GET",
+    "path": "/travel/{id}",
+    "module": "travel",
+    "label": "Trip details",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /travel/{id}/review",
+    "method": "PATCH",
+    "path": "/travel/{id}/review",
+    "module": "travel",
+    "label": "Review trip",
+    "roles": [
+      "admin",
+      "manager"
+    ],
+    "fields": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": true,
+        "options": [
+          "approved",
+          "rejected"
+        ]
+      },
+      {
+        "key": "review_note",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /travel/{id}/cancel",
+    "method": "POST",
+    "path": "/travel/{id}/cancel",
+    "module": "travel",
+    "label": "Cancel trip",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /travel/{id}/advance",
+    "method": "POST",
+    "path": "/travel/{id}/advance",
+    "module": "travel",
+    "label": "Record advance",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "advance_paise",
+        "type": "number",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /travel/{id}/settle",
+    "method": "POST",
+    "path": "/travel/{id}/settle",
+    "module": "travel",
+    "label": "Finalize settlement",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "expense_ids",
+        "type": "array",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /audit-logs",
+    "method": "GET",
+    "path": "/audit-logs",
+    "module": "audit-logs",
+    "label": "Activity history",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "actor_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "resource",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "record_id",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "event",
+        "type": "text",
+        "required": false,
+        "options": [
+          "registration",
+          "login",
+          "login_failed",
+          "logout",
+          "write",
+          "write_failed"
+        ]
+      },
+      {
+        "key": "method",
+        "type": "text",
+        "required": false,
+        "options": [
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ]
+      },
+      {
+        "key": "http_status",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "from",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "to",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "GET /audit-logs/{id}",
+    "method": "GET",
+    "path": "/audit-logs/{id}",
+    "module": "audit-logs",
+    "label": "Activity detail",
+    "roles": [
+      "admin"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /helpdesk/tickets",
+    "method": "GET",
+    "path": "/helpdesk/tickets",
+    "module": "helpdesk",
+    "label": "Ticket queue",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "status",
+        "type": "text",
+        "required": false,
+        "options": [
+          "open",
+          "in_progress",
+          "resolved",
+          "closed"
+        ]
+      },
+      {
+        "key": "priority",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "requester_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "assignee_id",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "unassigned",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "POST /helpdesk/tickets",
+    "method": "POST",
+    "path": "/helpdesk/tickets",
+    "module": "helpdesk",
+    "label": "Open ticket",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "subject",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "GET /helpdesk/tickets/{id}",
+    "method": "GET",
+    "path": "/helpdesk/tickets/{id}",
+    "module": "helpdesk",
+    "label": "Ticket conversation",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [],
+    "files": [],
+    "download": false,
+    "query": [
+      {
+        "key": "page",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "PATCH /helpdesk/tickets/{id}",
+    "method": "PATCH",
+    "path": "/helpdesk/tickets/{id}",
+    "module": "helpdesk",
+    "label": "Update ticket (enter null to unassign)",
+    "roles": [
+      "admin"
+    ],
+    "fields": [
+      {
+        "key": "assignee_id",
+        "type": "nullable",
+        "required": false
+      },
+      {
+        "key": "priority",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "POST /helpdesk/tickets/{id}/comments",
+    "method": "POST",
+    "path": "/helpdesk/tickets/{id}/comments",
+    "module": "helpdesk",
+    "label": "Add comment",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "note",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  },
+  {
+    "id": "PATCH /helpdesk/tickets/{id}/status",
+    "method": "PATCH",
+    "path": "/helpdesk/tickets/{id}/status",
+    "module": "helpdesk",
+    "label": "Change ticket status",
+    "roles": [
+      "admin",
+      "manager",
+      "employee"
+    ],
+    "fields": [
+      {
+        "key": "action",
+        "type": "text",
+        "required": true,
+        "options": [
+          "start",
+          "resolve",
+          "reopen",
+          "close"
+        ]
+      },
+      {
+        "key": "note",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "files": [],
+    "download": false,
+    "query": []
+  }
+]

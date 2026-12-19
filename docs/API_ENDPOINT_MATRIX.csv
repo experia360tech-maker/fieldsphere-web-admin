@@ -1,0 +1,107 @@
+Method,Endpoint,Module,Catalog roles (not verified),Static coverage,Live verification
+GET,/employees,people,"admin, manager, employee",Present,Not tested
+POST,/employees,people,admin,Present,Not tested
+POST,/employees/import,people,admin,Present,Not tested
+GET,/employees/{id},people,"admin, manager, employee",Present,Not tested
+PATCH,/employees/{id},people,admin,Present,Not tested
+GET,/teams,teams,admin,Present,Not tested
+POST,/teams,teams,admin,Present,Not tested
+DELETE,/teams/{id},teams,admin,Present,Not tested
+PATCH,/teams/{id},teams,admin,Present,Not tested
+GET,/attendance,attendance,"admin, manager, employee",Present,Not tested
+POST,/attendance/check-in,attendance,"admin, manager, employee",Present,Not tested
+POST,/attendance/check-out,attendance,"admin, manager, employee",Present,Not tested
+GET,/attendance/report,attendance,"admin, manager, employee",Present,Not tested
+GET,/attendance/{id}/photos/check_in,attendance,"admin, manager, employee",Present,Not tested
+GET,/attendance/{id}/photos/check_out,attendance,"admin, manager, employee",Present,Not tested
+GET,/attendance/shifts,shifts,"admin, manager, employee",Present,Not tested
+POST,/attendance/shifts,shifts,admin,Present,Not tested
+DELETE,/attendance/shifts/{id},shifts,admin,Present,Not tested
+GET,/attendance/corrections,corrections,"admin, manager, employee",Present,Not tested
+PATCH,/attendance/corrections/{id},corrections,"admin, manager",Present,Not tested
+POST,/attendance/{id}/corrections,corrections,"admin, manager, employee",Present,Not tested
+POST,/locations,tracking,"admin, manager, employee",Present,Not tested
+GET,/locations/history,tracking,"admin, manager, employee",Present,Not tested
+GET,/locations/latest,tracking,"admin, manager, employee",Present,Not tested
+GET,/locations/live,tracking,"admin, manager, employee",Present,Not tested
+GET,/locations/settings,tracking,"admin, manager, employee",Present,Not tested
+PATCH,/locations/settings,tracking,admin,Present,Not tested
+GET,/locations/geofences,geofences,admin,Present,Not tested
+POST,/locations/geofences,geofences,admin,Present,Not tested
+DELETE,/locations/geofences/{id},geofences,admin,Present,Not tested
+GET,/tasks,tasks,"admin, manager, employee",Present,Not tested
+POST,/tasks,tasks,"admin, manager",Present,Not tested
+GET,/tasks/alerts,tasks,"admin, manager, employee",Present,Not tested
+POST,/tasks/bulk,tasks,"admin, manager",Present,Not tested
+GET,/tasks/report,tasks,"admin, manager, employee",Present,Not tested
+GET,/tasks/{id},tasks,"admin, manager, employee",Present,Not tested
+PATCH,/tasks/{id},tasks,"admin, manager, employee",Present,Not tested
+PUT,/tasks/{id},tasks,"admin, manager, employee",Present,Not tested
+POST,/tasks/{id}/complete,tasks,"admin, manager, employee",Present,Not tested
+POST,/tasks/{id}/otp,tasks,"admin, manager",Present,Not tested
+GET,/tasks/{id}/proof,tasks,"admin, manager, employee",Present,Not tested
+GET,/clients,clients,"admin, manager, employee",Present,Not tested
+POST,/clients,clients,"admin, manager, employee",Present,Not tested
+GET,/clients/map,clients,"admin, manager, employee",Present,Not tested
+GET,/clients/{id},clients,"admin, manager, employee",Present,Not tested
+PATCH,/clients/{id},clients,"admin, manager, employee",Present,Not tested
+PUT,/clients/{id},clients,"admin, manager, employee",Present,Not tested
+GET,/clients/{id}/activity,clients,"admin, manager, employee",Present,Not tested
+GET,/client-plans,plans,"admin, manager, employee",Present,Not tested
+PATCH,/client-plans/{id},plans,"admin, manager, employee",Present,Not tested
+POST,/clients/{id}/plans,plans,"admin, manager, employee",Present,Not tested
+GET,/visits,visits,"admin, manager, employee",Present,Not tested
+POST,/visits,visits,"admin, manager, employee",Present,Not tested
+GET,/visits/{id},visits,"admin, manager, employee",Present,Not tested
+POST,/visits/{id}/check-out,visits,"admin, manager, employee",Present,Not tested
+GET,/visits/{id}/photo,visits,"admin, manager, employee",Present,Not tested
+GET,/leaves,leaves,"admin, manager, employee",Present,Not tested
+POST,/leaves,leaves,"admin, manager, employee",Present,Not tested
+GET,/leaves/balances,leaves,"admin, manager, employee",Present,Not tested
+GET,/leaves/calendar,leaves,"admin, manager, employee",Present,Not tested
+GET,/leaves/{id},leaves,"admin, manager, employee",Present,Not tested
+POST,/leaves/{id}/cancel,leaves,"admin, manager, employee",Present,Not tested
+PATCH,/leaves/{id}/review,leaves,"admin, manager",Present,Not tested
+GET,/leaves/policies,leave-policies,"admin, manager, employee",Present,Not tested
+POST,/leaves/policies,leave-policies,admin,Present,Not tested
+PATCH,/leaves/policies/{id},leave-policies,admin,Present,Not tested
+GET,/expenses,expenses,"admin, manager, employee",Present,Not tested
+POST,/expenses,expenses,"admin, manager, employee",Present,Not tested
+GET,/expenses/report,expenses,"admin, manager, employee",Present,Not tested
+GET,/expenses/{id},expenses,"admin, manager, employee",Present,Not tested
+GET,/expenses/{id}/receipt,expenses,"admin, manager, employee",Present,Not tested
+PATCH,/expenses/{id}/review,expenses,"admin, manager",Present,Not tested
+GET,/expenses/policies,expense-policies,"admin, manager, employee",Present,Not tested
+POST,/expenses/policies,expense-policies,admin,Present,Not tested
+PATCH,/expenses/policies/{id},expense-policies,admin,Present,Not tested
+GET,/dashboard,reports,"admin, manager, employee",Present,Not tested
+GET,/reports/daily,reports,admin,Present,Not tested
+GET,/reports/export,reports,"admin, manager, employee",Present,Not tested
+GET,/reports/performance,reports,"admin, manager, employee",Present,Not tested
+GET,/company,company,"admin, manager, employee",Present,Not tested
+PATCH,/company,company,admin,Present,Not tested
+DELETE,/push/device,devices,"admin, manager, employee",Present,Not tested
+PUT,/push/device,devices,"admin, manager, employee",Present,Not tested
+POST,/login,auth,"admin, manager, employee",Present,Not tested
+POST,/logout,auth,"admin, manager, employee",Present,Not tested
+GET,/me,auth,"admin, manager, employee",Present,Not tested
+GET,/health,devices,"admin, manager, employee",Present,Not tested
+GET,/beats,beats,"admin, manager, employee",Present,Not tested
+POST,/beats,beats,"admin, manager",Present,Not tested
+GET,/beats/{id},beats,"admin, manager, employee",Present,Not tested
+POST,/beats/{id}/cancel,beats,"admin, manager",Present,Not tested
+GET,/product-categories,categories,"admin, manager, employee",Present,Not tested
+POST,/product-categories,categories,admin,Present,Not tested
+PATCH,/product-categories/{id},categories,admin,Present,Not tested
+GET,/products,products,"admin, manager, employee",Present,Not tested
+POST,/products,products,admin,Present,Not tested
+PATCH,/products/{id},products,admin,Present,Not tested
+GET,/orders,orders,"admin, manager, employee",Present,Not tested
+POST,/orders,orders,"admin, manager, employee",Present,Not tested
+GET,/orders/{id},orders,"admin, manager, employee",Present,Not tested
+POST,/orders/{id}/payments,orders,"admin, manager, employee",Present,Not tested
+GET,/reports/sales,sales,"admin, manager, employee",Present,Not tested
+GET,/targets,targets,"admin, manager, employee",Present,Not tested
+PATCH,/targets,targets,"admin, manager",Present,Not tested
+GET,/locations/site-stays,site-stays,"admin, manager, employee",Present,Not tested
+PATCH,/locations/geofences/{id},geofences,admin,Present,Not tested

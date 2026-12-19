@@ -1,0 +1,616 @@
+[
+  {
+    "id": "GET /health",
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "query": []
+  },
+  {
+    "id": "GET /me",
+    "query": []
+  },
+  {
+    "id": "GET /company",
+    "query": []
+  },
+  {
+    "id": "GET /employees",
+    "query": [
+      "page"
+    ]
+  },
+  {
+    "id": "GET /dashboard",
+    "query": []
+  },
+  {
+    "id": "POST /teams",
+    "query": []
+  },
+  {
+    "id": "GET /teams",
+    "query": []
+  },
+  {
+    "id": "PATCH /teams/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /employees",
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "query": []
+  },
+  {
+    "id": "POST /employees",
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "query": []
+  },
+  {
+    "id": "GET /employees/{id}",
+    "query": []
+  },
+  {
+    "id": "PATCH /employees/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /employees/import",
+    "query": []
+  },
+  {
+    "id": "POST /attendance/shifts",
+    "query": []
+  },
+  {
+    "id": "GET /attendance/shifts",
+    "query": [
+      "from",
+      "to"
+    ]
+  },
+  {
+    "id": "POST /locations/geofences",
+    "query": []
+  },
+  {
+    "id": "PATCH /locations/geofences/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /locations/geofences",
+    "query": []
+  },
+  {
+    "id": "POST /attendance/check-in",
+    "query": []
+  },
+  {
+    "id": "GET /locations/settings",
+    "query": []
+  },
+  {
+    "id": "POST /locations",
+    "query": []
+  },
+  {
+    "id": "GET /locations/latest",
+    "query": [
+      "user_id"
+    ]
+  },
+  {
+    "id": "GET /locations/live",
+    "query": []
+  },
+  {
+    "id": "GET /locations/history",
+    "query": [
+      "date",
+      "timezone"
+    ]
+  },
+  {
+    "id": "POST /attendance/check-out",
+    "query": []
+  },
+  {
+    "id": "GET /locations/site-stays",
+    "query": [
+      "geofence_id",
+      "user_id",
+      "site_group"
+    ]
+  },
+  {
+    "id": "GET /attendance",
+    "query": []
+  },
+  {
+    "id": "GET /attendance/report",
+    "query": [
+      "date"
+    ]
+  },
+  {
+    "id": "POST /attendance/{id}/corrections",
+    "query": []
+  },
+  {
+    "id": "GET /attendance/corrections",
+    "query": [
+      "status"
+    ]
+  },
+  {
+    "id": "PATCH /attendance/corrections/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /leaves/policies",
+    "query": []
+  },
+  {
+    "id": "PATCH /leaves/policies/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /leaves/policies",
+    "query": []
+  },
+  {
+    "id": "POST /leaves",
+    "query": []
+  },
+  {
+    "id": "GET /leaves",
+    "query": [
+      "scope",
+      "status"
+    ]
+  },
+  {
+    "id": "GET /leaves/{id}",
+    "query": []
+  },
+  {
+    "id": "PATCH /leaves/{id}/review",
+    "query": []
+  },
+  {
+    "id": "PATCH /leaves/{id}/review",
+    "query": []
+  },
+  {
+    "id": "GET /leaves/balances",
+    "query": [
+      "year"
+    ]
+  },
+  {
+    "id": "GET /leaves/calendar",
+    "query": [
+      "from",
+      "to"
+    ]
+  },
+  {
+    "id": "POST /leaves/{id}/cancel",
+    "query": []
+  },
+  {
+    "id": "POST /tasks",
+    "query": []
+  },
+  {
+    "id": "POST /tasks/bulk",
+    "query": []
+  },
+  {
+    "id": "GET /tasks",
+    "query": []
+  },
+  {
+    "id": "GET /tasks/{id}",
+    "query": []
+  },
+  {
+    "id": "PATCH /tasks/{id}",
+    "query": []
+  },
+  {
+    "id": "PUT /tasks/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /tasks/{id}/otp",
+    "query": []
+  },
+  {
+    "id": "POST /tasks/{id}/complete",
+    "query": []
+  },
+  {
+    "id": "GET /tasks/alerts",
+    "query": []
+  },
+  {
+    "id": "GET /tasks/report",
+    "query": [
+      "scope"
+    ]
+  },
+  {
+    "id": "POST /clients",
+    "query": []
+  },
+  {
+    "id": "GET /clients",
+    "query": [
+      "q"
+    ]
+  },
+  {
+    "id": "GET /clients/map",
+    "query": []
+  },
+  {
+    "id": "GET /clients/{id}",
+    "query": []
+  },
+  {
+    "id": "PATCH /clients/{id}",
+    "query": []
+  },
+  {
+    "id": "PUT /clients/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /clients/{id}/plans",
+    "query": []
+  },
+  {
+    "id": "GET /client-plans",
+    "query": [
+      "client_id"
+    ]
+  },
+  {
+    "id": "PATCH /client-plans/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /visits",
+    "query": []
+  },
+  {
+    "id": "GET /visits/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /visits/{id}/check-out",
+    "query": []
+  },
+  {
+    "id": "GET /visits",
+    "query": [
+      "client_id"
+    ]
+  },
+  {
+    "id": "POST /clients/{id}/plans",
+    "query": []
+  },
+  {
+    "id": "GET /clients/{id}/activity",
+    "query": []
+  },
+  {
+    "id": "POST /clients",
+    "query": []
+  },
+  {
+    "id": "POST /beats",
+    "query": []
+  },
+  {
+    "id": "GET /beats",
+    "query": [
+      "work_date"
+    ]
+  },
+  {
+    "id": "GET /beats/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /visits",
+    "query": []
+  },
+  {
+    "id": "POST /visits/{id}/check-out",
+    "query": []
+  },
+  {
+    "id": "GET /beats/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /beats/{id}/cancel",
+    "query": []
+  },
+  {
+    "id": "POST /product-categories",
+    "query": []
+  },
+  {
+    "id": "PATCH /product-categories/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /product-categories",
+    "query": []
+  },
+  {
+    "id": "POST /products",
+    "query": []
+  },
+  {
+    "id": "PATCH /products/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /products",
+    "query": [
+      "category_id"
+    ]
+  },
+  {
+    "id": "POST /orders",
+    "query": []
+  },
+  {
+    "id": "GET /orders",
+    "query": [
+      "client_id"
+    ]
+  },
+  {
+    "id": "POST /orders/{id}/payments",
+    "query": []
+  },
+  {
+    "id": "POST /orders/{id}/payments",
+    "query": []
+  },
+  {
+    "id": "GET /orders/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /reports/sales",
+    "query": [
+      "from",
+      "to",
+      "user_id"
+    ]
+  },
+  {
+    "id": "PATCH /targets",
+    "query": []
+  },
+  {
+    "id": "PATCH /targets",
+    "query": []
+  },
+  {
+    "id": "GET /targets",
+    "query": [
+      "period",
+      "date"
+    ]
+  },
+  {
+    "id": "GET /targets",
+    "query": [
+      "period",
+      "date",
+      "team_id"
+    ]
+  },
+  {
+    "id": "PATCH /targets",
+    "query": []
+  },
+  {
+    "id": "GET /targets",
+    "query": [
+      "period",
+      "date",
+      "scope",
+      "team_id"
+    ]
+  },
+  {
+    "id": "PATCH /targets",
+    "query": []
+  },
+  {
+    "id": "POST /expenses/policies",
+    "query": []
+  },
+  {
+    "id": "PATCH /expenses/policies/{id}",
+    "query": []
+  },
+  {
+    "id": "GET /expenses/policies",
+    "query": []
+  },
+  {
+    "id": "POST /expenses",
+    "query": []
+  },
+  {
+    "id": "GET /expenses",
+    "query": [
+      "scope",
+      "status"
+    ]
+  },
+  {
+    "id": "GET /expenses/{id}",
+    "query": []
+  },
+  {
+    "id": "PATCH /expenses/{id}/review",
+    "query": []
+  },
+  {
+    "id": "PATCH /expenses/{id}/review",
+    "query": []
+  },
+  {
+    "id": "GET /expenses/report",
+    "query": [
+      "scope",
+      "from",
+      "to"
+    ]
+  },
+  {
+    "id": "PATCH /targets",
+    "query": []
+  },
+  {
+    "id": "GET /dashboard",
+    "query": [
+      "scope"
+    ]
+  },
+  {
+    "id": "GET /dashboard",
+    "query": [
+      "date"
+    ]
+  },
+  {
+    "id": "GET /reports/performance",
+    "query": [
+      "from",
+      "to"
+    ]
+  },
+  {
+    "id": "GET /reports/export",
+    "query": [
+      "from",
+      "to",
+      "format"
+    ]
+  },
+  {
+    "id": "GET /reports/export",
+    "query": [
+      "from",
+      "to",
+      "format"
+    ]
+  },
+  {
+    "id": "DELETE /attendance/shifts/{id}",
+    "query": []
+  },
+  {
+    "id": "DELETE /locations/geofences/{id}",
+    "query": []
+  },
+  {
+    "id": "DELETE /teams/{id}",
+    "query": []
+  },
+  {
+    "id": "POST /logout",
+    "query": []
+  },
+  {
+    "id": "POST /logout",
+    "query": []
+  },
+  {
+    "id": "POST /logout",
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "query": []
+  },
+  {
+    "id": "POST /login",
+    "query": []
+  },
+  {
+    "id": "PUT /push/device",
+    "query": []
+  },
+  {
+    "id": "DELETE /push/device",
+    "query": []
+  },
+  {
+    "id": "POST /attendance/check-in",
+    "query": []
+  },
+  {
+    "id": "POST /attendance/check-out",
+    "query": []
+  },
+  {
+    "id": "GET /attendance/{id}/photos/check_in",
+    "query": []
+  },
+  {
+    "id": "POST /tasks/{id}/complete",
+    "query": []
+  },
+  {
+    "id": "GET /tasks/{id}/proof",
+    "query": []
+  },
+  {
+    "id": "POST /visits",
+    "query": []
+  },
+  {
+    "id": "GET /visits/{id}/photo",
+    "query": []
+  },
+  {
+    "id": "POST /expenses",
+    "query": []
+  },
+  {
+    "id": "GET /expenses/{id}/receipt",
+    "query": []
+  },
+  {
+    "id": "GET /reports/daily",
+    "query": []
+  },
+  {
+    "id": "PATCH /company",
+    "query": []
+  },
+  {
+    "id": "PATCH /locations/settings",
+    "query": []
+  }
+]

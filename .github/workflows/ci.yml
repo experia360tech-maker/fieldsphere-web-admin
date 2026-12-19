@@ -1,0 +1,39 @@
+name: FieldSphere CI and Pages
+on:
+  push:
+    branches: [main, 'feature/**', 'refactor/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --include=dev
+        env:
+          VITE_API_BASE_URL: https://recolor-camping-crisping.ngrok-free.dev
+      - run: npm run audit:integration
+      - run: npm run build
+        env:
+          VITE_API_BASE_URL: https://recolor-camping-crisping.ngrok-free.dev
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: apps/web/dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

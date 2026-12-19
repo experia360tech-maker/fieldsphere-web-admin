@@ -1,0 +1,1 @@
+V13 build hotfix: fixes Lucide icon typing, unknown JSX values, GPS callbacks, customer-map error state and page arithmetic. Install into a clean source tree: copying over old versions leaves obsolete Redux/mock files. Back up local work first. Static tests passed; full build unavailable because npm dependencies are not cached in the execution environment. Backend unchanged.

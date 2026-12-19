@@ -1,0 +1,2 @@
+# V16 backend expansion
+Based on supplied FRONTEND_API.md and Postman collection (3). 106 catalog operations, 134 examples. New modules use existing workspace table and operation drawer; array payloads still require JSON entry. No dedicated route map, order cart or target editor yet. Backend authorization remains authoritative. Static endpoint/query checks only; compile and authenticated QA required. No credentials included. Apply to V15, retain local .env.
