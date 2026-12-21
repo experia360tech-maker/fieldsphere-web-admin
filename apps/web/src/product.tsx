@@ -1,3 +1,5 @@
+import {FieldTour} from './FieldTour';
+import {featureCards,publicPages,guides} from './marketingContent';
 import {RoleEditor,PermissionSummary} from './RoleEditor';
 import {ShiftField} from './ShiftField';
 import {shiftTimes} from './shift';
@@ -89,19 +91,129 @@ function Brand(){return <Link to="/" className="fs-brand"><span className="fs-ma
 function IconButton({children,onClick,label,className=''}:{children:React.ReactNode;onClick:()=>void;label:string;className?:string}){return <button type="button" title={label} aria-label={label} className={'fs-iconbutton '+className} onClick={onClick}>{children}</button>}
 function ErrorBox({error}:{error:string}){return error?<div role="alert" className="fs-error"><WifiOff size={18}/><span>{error}</span></div>:null}
 function Empty({text='No records returned by the backend.'}:{text?:string}){return <div className="fs-empty"><FileText size={32}/><h3>No data</h3><p>{text}</p></div>}
+function AuthLayout({children}:{children:React.ReactNode}){
+  return <main className="fs-auth-shell">
+    <div className="fs-login-visual">
+      <Brand/>
+      <span className="fs-eyebrow">FIELDSPHERE</span>
+      <h1>One clear view of every field workday.</h1>
+      <p>Plan shifts, follow customer visits and review expenses with your team in one workspace.</p>
+      <div className="fs-auth-decoration">
+        <div><Activity/>Live workforce data</div>
+        <div><ShieldCheck/>Role-based access</div>
+        <div><MapPin/>GPS tracking</div>
+      </div>
+      <div className="fs-auth-foot">FieldSphere · Field sales and service management</div>
+    </div>
+    <div className="fs-login-form">
+      <div className="fs-auth-top"><Brand/><Link to="/">Back to website <ArrowRight size={16}/></Link></div>
+      {children}
+    </div>
+  </main>
+}
+
+function RegistrationPassword({confirm=false}:{confirm?:boolean}){
+  const [visible,setVisible]=useState(false);
+  const name=confirm?'password_confirmation':'password';
+  return <div className="fs-password">
+    <label htmlFor={name}>{confirm?'Confirm password':'Password (12–72 characters)'}</label>
+    <div>
+      <input required id={name} name={name} type={visible?'text':'password'} autoComplete="new-password"
+        minLength={12} maxLength={72} placeholder={confirm?'Repeat your password':'Create a password'}/>
+      <button type="button" aria-controls={name} onClick={()=>setVisible(v=>!v)}
+        aria-label={(visible?'Hide ':'Show ')+(confirm?'confirmed password':'password')}>
+        {visible?<EyeOff size={19}/>:<Eye size={19}/>}
+      </button>
+    </div>
+  </div>
+}
+
 export function Login(){const [showPassword,setShowPassword]=useState(false);const {user,loading,signIn}=useAuth();const nav=useNavigate();const [email,E]=useState(''),[password,P]=useState(''),[error,R]=useState(''),[busy,B]=useState(false);
  const loginState=useLocation().state;const from=loginState?.from;
  const destination=typeof from==='string'&&/^\/workspace\/[a-z-]+(?:\?[a-z0-9_=&]+)?$/.test(from)?from:'/workspace';
  useEffect(()=>{if(user)nav(destination,{replace:true})},[user,nav,destination]);
- return <div className="fs-auth-shell"><div className="fs-login-visual"><Brand/><span className="fs-eyebrow">OPERATIONS, CONNECTED.</span><h1>One clear view of every field workday.</h1><p>Attendance, tracking, customers, expenses and approvals—powered by your existing Laravel APIs.</p><div className="fs-auth-decoration"><div><Activity/><span>Live workforce data</span></div><div><ShieldCheck/><span>Role-based access</span></div><div><MapPin/><span>Location-aware operations</span></div></div><div className="fs-auth-foot">Connected to your organization backend</div></div><div className="fs-login-form"><div className="fs-auth-top"><Brand/><Link to="/">Back to website <ArrowRight size={16}/></Link></div><form className="fs-auth-card" onSubmit={async e=>{e.preventDefault();B(true);R('');try{await signIn(email.trim(),password);}catch(err){R(failure(err));}finally{B(false);}}}><span className="fs-eyebrow">WELCOME BACK</span><h2>Sign in to FieldSphere</h2><p>Enter your existing company account. We do not create demo users.</p>{loginState?.registered&&<div className="fs-success" role="status">Company registered. Sign in with your admin email and password.</div>}<label>Email address<input required type="email" value={email} autoComplete="username" placeholder="you@company.com" onChange={e=>E(e.target.value)}/></label><div className="fs-password"><label htmlFor="login-password">Password</label>
+ return <AuthLayout><form className="fs-auth-card" onSubmit={async e=>{e.preventDefault();B(true);R('');try{await signIn(email.trim(),password);}catch(err){R(failure(err));}finally{B(false);}}}><span className="fs-eyebrow">WELCOME BACK</span><h2>Sign in to FieldSphere</h2><p>Use your company email and password to access your workspace.</p>{loginState?.registered&&<div className="fs-success" role="status">Company registered. Sign in with your admin email and password.</div>}<label>Email address<input required type="email" value={email} autoComplete="username" placeholder="you@company.com" onChange={e=>E(e.target.value)}/></label><div className="fs-password"><label htmlFor="login-password">Password</label>
  <div><input id="login-password" required type={showPassword?'text':'password'} value={password} autoComplete="current-password" placeholder="Your account password" onChange={e=>P(e.target.value)}/>
  <button type="button" aria-label={showPassword?'Hide password':'Show password'} aria-controls="login-password" onClick={()=>setShowPassword(v=>!v)}>
- {showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></div><ErrorBox error={error}/><button className="fs-btn fs-primary" disabled={busy||loading}>{busy?'Signing in…':'Sign in securely'}<ArrowRight size={17}/></button><Link className="fs-btn fs-secondary" to="/register"><Building2 size={18}/>Register New Company</Link></form><div className="fs-auth-foot">No dummy or locally generated workforce records</div></div></div>}
-function Header(){const [open,O]=useState(false),[products,P]=useState(false);const {user}=useAuth();const location=useLocation();useEffect(()=>{O(false);P(false)},[location.pathname]);const featureLinks=[['Attendance','attendance'],['GPS Tracking','tracking'],['Task Management','tasks'],['Customer Visits','visits'],['Leave Management','leaves'],['Expenses','expenses'],['Reports','reports']];return <header className="fs-site-header"><div className="fs-site-nav"><Brand/><nav className={'fs-site-links '+(open?'is-open':'')} aria-label="Main navigation"><div className="fs-product-link"><button type="button" aria-expanded={products} onClick={()=>P(!products)}>Products <ChevronDown size={15}/></button>{products&&<div className="fs-mega">{featureLinks.map(([label,slug])=><Link key={slug} to={'/features/'+slug} onClick={()=>{P(false);O(false)}}><CheckCircle2 size={17}/>{label}</Link>)}</div>}</div><Link to="/public/solutions">Solutions</Link><Link to="/public/integrations">Integrations</Link><Link to="/public/resources">Resources</Link><Link to="/public/contact">Contact</Link><div className="fs-mobile-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div></nav><div className="fs-header-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div><IconButton className="fs-hamburger" onClick={()=>O(!open)} label={open?'Close navigation':'Open navigation'}>{open?<X/>:<Menu/>}</IconButton></div></header>}
-function MarketingFooter(){return <footer className="fs-footer"><div><Brand/><p>One connected platform for people on the move.</p></div><div><strong>Platform</strong><Link to="/features/tracking">Tracking</Link><Link to="/features/attendance">Attendance</Link><Link to="/features/tasks">Tasks</Link><Link to="/features/reports">Reports</Link></div><div><strong>Company</strong><Link to="/public/solutions">Solutions</Link><Link to="/public/contact">Contact</Link><Link to="/login">Employee login</Link></div><div className="fs-footer-bottom">FieldSphere · Live data supplied by your organization's backend</div></footer>}
-const featureCards:Array<[string,string,typeof Users,string]>=[['GPS tracking','Track on-shift locations and view movement history.',Navigation,'tracking'],['Smart attendance','Manage shifts, punch photos and attendance corrections.',Clock3,'attendance'],['Tasks & field work','Assign tasks, collect evidence and verify completion.',ClipboardCheck,'tasks'],['Customer management','Organize accounts, visit plans and location-based activity.',Users,'clients'],['Leave & approvals','Manage leave balances, policies and approval decisions.',CalendarDays,'leaves'],['Expenses & mileage','Review policies, receipts and reimbursement claims.',Wallet,'expenses'],['Performance reports','View workforce activity and download official reports.',BarChart3,'reports']];
-export function Marketing(){return <div className="fs-marketing"><Header/><main><section className="fs-hero"><div className="fs-hero-content"><span className="fs-eyebrow"><span className="fs-live-dot"/> FIELD OPERATIONS PLATFORM</span><h1>Fieldwork, made <em>clearer.</em></h1><p>Connect people, attendance, GPS tracking, tasks and customer visits in one purposeful workspace. Your company's real data, not a demonstration dataset.</p><div className="fs-hero-actions"><Link className="fs-btn fs-primary" to="/login">Open your workspace <ArrowRight size={18}/></Link><Link className="fs-btn fs-outline" to="/features/tracking">Explore features <ArrowUpRight size={18}/></Link></div><div className="fs-hero-checks"><span><CheckCircle2/> Connected backend</span><span><CheckCircle2/> Role-based tools</span><span><CheckCircle2/> Responsive design</span></div></div><div className="fs-hero-art" aria-label="Illustrative user interface components, not employee data"><div className="fs-art-window"><div className="fs-art-top"><span className="fs-art-dot"/><span className="fs-art-dot"/><span className="fs-art-dot"/><b>Operations overview</b></div><div className="fs-art-layout"><div className="fs-art-menu">{[Layers,BarChart3,Users,Clock3,MapPin,ClipboardList].map((I,i)=><span key={i}><I size={19}/></span>)}</div><div className="fs-art-body"><h3>Bring every workday into focus.</h3><p>One place for attendance, visits and field activity.</p><div className="fs-art-boxes"><div><Clock3/> Attendance</div><div><Navigation/> GPS tracking</div><div><ClipboardCheck/> Tasks</div></div><div className="fs-art-map"><svg viewBox="0 0 540 210" role="img" aria-label="Decorative route illustration"><path d="M0 50H540M0 150H540M120 0V210M290 0V210M455 0V210" stroke="#d4e1e8" strokeWidth="9"/><path d="M20 183Q122 151 160 110T290 104T420 42T540 82" fill="none" stroke="#6558f5" strokeWidth="6" strokeDasharray="10 7" strokeLinecap="round"/><circle cx="160" cy="110" r="13" fill="#6558f5" stroke="white" strokeWidth="4"/><circle cx="420" cy="42" r="13" fill="#02b99f" stroke="white" strokeWidth="4"/></svg><span>Location operations</span></div></div></div></div><div className="fs-art-floating"><ShieldCheck size={22}/><b>Connected workflows</b><span>From assignment to approval</span></div></div></section><section className="fs-marketing-inner"><div className="fs-section-title"><span className="fs-eyebrow">BUILT FOR FIELD TEAMS</span><h2>All your essential operations, connected.</h2><p>Use dedicated tools backed by your company’s authenticated API.</p></div><div className="fs-feature-grid">{featureCards.map(([title,desc,Icon,slug])=><Link to={'/features/'+slug} className="fs-feature-card" key={slug as string}><span className="fs-feature-icon"><Icon size={25}/></span><h3>{title as string}</h3><p>{desc as string}</p><span>Explore feature <ArrowUpRight size={16}/></span></Link>)}</div><section className="fs-cta-banner"><div><span className="fs-eyebrow">YOUR WORKSPACE</span><h2>Ready to connect the whole team?</h2><p>Sign in with your existing organization account to access real records.</p></div><Link to="/login" className="fs-btn fs-white">Sign in <ArrowRight size={18}/></Link></section></section></main><MarketingFooter/></div>}
-export function MarketingPage(){const {page,slug}=useParams();const key=slug||page||'solutions';const found=featureCards.find(f=>f[3]===key);const title=found?String(found[0]):phrase(key);const desc=found?String(found[1]):'Connected field workforce management for your organization.';return <div className="fs-marketing"><Header/><main className="fs-static-page"><span className="fs-eyebrow">FIELDSPHERE PLATFORM</span><h1>{title}</h1><p>{desc}</p><div className="fs-static-benefits">{['Authenticated organization access','Live backend records','Mobile, tablet and desktop layouts'].map(s=><span key={s}><CheckCircle2/>{s}</span>)}</div><Link className="fs-btn fs-primary" to="/login">Explore in workspace <ArrowRight size={17}/></Link><div className="fs-static-info"><h2>Real backend integration</h2><p>This module is accessible from the signed-in workspace. Features requiring backend routes that do not exist are not simulated or displayed as operational.</p></div></main><MarketingFooter/></div>}
+ {showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></div><ErrorBox error={error}/><button className="fs-btn fs-primary" disabled={busy||loading}>{busy?'Signing in…':'Sign in securely'}<ArrowRight size={17}/></button><Link className="fs-btn fs-secondary" to="/register"><Building2 size={18}/>Register New Company</Link></form></AuthLayout>}
+function Header(){const [open,O]=useState(false),[products,P]=useState(false);const {user}=useAuth();const location=useLocation();useEffect(()=>{O(false);P(false)},[location.pathname]);const featureLinks=featureCards.map(([title,,,slug])=>[title,slug]);return <header className="fs-site-header"><div className="fs-site-nav"><Brand/><nav className={'fs-site-links '+(open?'is-open':'')} aria-label="Main navigation"><div className="fs-product-link"><button type="button" aria-expanded={products} onClick={()=>P(!products)}>Products <ChevronDown size={15}/></button>{products&&<div className="fs-mega">{featureLinks.map(([label,slug])=><Link key={slug} to={'/features/'+slug} onClick={()=>{P(false);O(false)}}><CheckCircle2 size={17}/>{label}</Link>)}</div>}</div><Link to="/public/solutions">Solutions</Link><Link to="/public/integrations">Integrations</Link><Link to="/public/resources">Resources</Link><Link to="/public/support">Support</Link><Link to="/public/contact">Contact</Link><div className="fs-mobile-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div></nav><div className="fs-header-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div><IconButton className="fs-hamburger" onClick={()=>O(!open)} label={open?'Close navigation':'Open navigation'}>{open?<X/>:<Menu/>}</IconButton></div></header>}
+function MarketingFooter(){return <footer className="fs-footer"><div><Brand/><p>One connected platform for people on the move.</p></div><div><strong>Platform</strong><Link to="/features/tracking">Tracking</Link><Link to="/features/attendance">Attendance</Link><Link to="/features/tasks">Tasks</Link><Link to="/features/reports">Reports</Link></div><div><strong>Company</strong><Link to="/public/solutions">Solutions</Link><Link to="/public/support">Support</Link><Link to="/public/contact">Contact</Link><Link to="/login">Employee login</Link></div><div className="fs-footer-bottom">FieldSphere · Field sales and service management</div></footer>}
+export function Marketing(){return <div className="fs-marketing"><Header/><main><section className="fs-hero"><div className="fs-hero-content"><span className="fs-eyebrow"><span className="fs-live-dot"/> FIELD OPERATIONS PLATFORM</span><h1>Plan the route. <em>Follow the work.</em></h1><p>See who’s on shift, plan customer visits and track orders and payments from one workspace for field sales and service teams.</p><div className="fs-hero-actions"><Link className="fs-btn fs-primary" to="/register">Register your company <ArrowRight size={18}/></Link><Link className="fs-btn fs-outline" to="/public/solutions">Explore solutions <ArrowUpRight size={18}/></Link></div><div className="fs-hero-checks"><span><CheckCircle2/> Live GPS tracking</span><span><CheckCircle2/> Visit planning</span><span><CheckCircle2/> Sales reports</span></div></div><div className="fs-hero-art" aria-label="Illustrative user interface components, not employee data"><div className="fs-art-window"><div className="fs-art-top"><span className="fs-art-dot"/><span className="fs-art-dot"/><span className="fs-art-dot"/><b>Operations overview</b></div><div className="fs-art-layout"><div className="fs-art-menu">{[Layers,BarChart3,Users,Clock3,MapPin,ClipboardList].map((I,i)=><span key={i}><I size={19}/></span>)}</div><div className="fs-art-body"><h3>Bring every workday into focus.</h3><p>One place for attendance, visits and field activity.</p><div className="fs-art-boxes"><div><Clock3/> Attendance</div><div><Navigation/> GPS tracking</div><div><ClipboardCheck/> Tasks</div></div><div className="fs-art-map"><svg viewBox="0 0 540 210" role="img" aria-label="Decorative route illustration"><path d="M0 50H540M0 150H540M120 0V210M290 0V210M455 0V210" stroke="#d4e1e8" strokeWidth="9"/><path d="M20 183Q122 151 160 110T290 104T420 42T540 82" fill="none" stroke="#6558f5" strokeWidth="6" strokeDasharray="10 7" strokeLinecap="round"/><circle cx="160" cy="110" r="13" fill="#6558f5" stroke="white" strokeWidth="4"/><circle cx="420" cy="42" r="13" fill="#02b99f" stroke="white" strokeWidth="4"/></svg><span>Customer route</span></div></div></div></div><div className="fs-art-floating"><ShieldCheck size={22}/><b>Field tasks</b><span>From assignment to review</span></div></div></section><section className="fs-marketing-inner"><FieldTour/><div className="fs-section-title"><span className="fs-eyebrow">BUILT FOR FIELD TEAMS</span><h2>What does your team need today?</h2><p>Choose a tool to see how it fits into a day in the field.</p></div><div className="fs-feature-grid">{featureCards.map(([title,desc,Icon,slug])=><Link to={'/features/'+slug} className="fs-feature-card" key={slug as string}><span className="fs-feature-icon"><Icon size={25}/></span><h3>{title as string}</h3><p>{desc as string}</p><span>Explore feature <ArrowUpRight size={16}/></span></Link>)}</div><FieldTour byTeam/><section className="fs-questions">
+  <div className="fs-section-title"><h2>Questions from field teams</h2></div>
+  <details><summary>How do I plan repeat visits to the same shops?</summary><p>Use <Link to="/features/beats">beat planning</Link> to group regular stops into routes. For a one-off appointment or a change of date, use a visit plan.</p></details>
+  <details><summary>How can I check how long a team member spent on site?</summary><p>Set a geofence around the site, then open Site History to review recorded time inside that boundary. Check the visit notes for the work completed.</p></details>
+  <details><summary>Can managers and reps have different access?</summary><p>Yes. Administrators can create custom roles and assign them to employees. For example, a rep can submit expenses while a manager reviews claims.</p></details>
+  <details><summary>Do I need to register if my company already uses FieldSphere?</summary><p>Use your company account to <Link to="/login">sign in</Link>. If you need access, ask your company administrator to add you.</p></details>
+</section><section className="fs-cta-banner"><div><span className="fs-eyebrow">YOUR WORKSPACE</span><h2>Ready to connect the whole team?</h2><p>Already part of a team? Sign in to see your assignments and upcoming visits.</p></div><Link to="/login" className="fs-btn fs-white">Sign in <ArrowRight size={18}/></Link></section></section></main><MarketingFooter/></div>}
+function ContactPage(){
+  const email=import.meta.env.VITE_CONTACT_EMAIL?.trim();
+  return <div className="fs-marketing"><Header/>
+    <main className="fs-static-page">
+      <span className="fs-eyebrow">CONTACT FIELDSPHERE</span>
+      <h1>How can we help?</h1>
+      <p>Choose the team you need or find help with your account.</p>
+      <div className="fs-contact-options">
+        <section>
+          <Building2/><h2>Sales &amp; setup</h2>
+          <p>Tell us how many people work in the field and what you want to manage. Include any questions about setup or a product demo.</p>
+          {email?<a className="fs-btn fs-primary" href={'mailto:'+email+'?subject=FieldSphere%20enquiry'}>{email}<ArrowRight size={16}/></a>:
+            <div className="fs-contact-demo"><strong>sales@fieldsphere.example</strong><small>Example address · Does not receive email</small></div>}
+        </section>
+        <section>
+          <ClipboardList/><h2>Contact support</h2>
+          <p>Sign in and open a Helpdesk ticket with your company’s support team. Include the screen name and what happened. Leave out passwords and verification codes.</p>
+          <Link className="fs-btn fs-primary" to="/workspace/helpdesk">Open Helpdesk <ArrowRight size={16}/></Link>
+        </section>
+      </div>
+      <div className="fs-static-info"><h2>Can’t sign in?</h2>
+        <p>Ask your company administrator to check your registered email and account status.</p>
+        <Link to="/public/support">Read the troubleshooting guide →</Link>
+      </div>
+    </main><MarketingFooter/>
+  </div>
+}
+
+export function MarketingPage(){
+  const {page,slug}=useParams();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page, slug]);
+  if(page==='contact')return <ContactPage/>;
+  const feature=featureCards.find(item=>item[3]===slug);
+  const [title,description,,key,tools,example]=feature??publicPages[page||'solutions']??publicPages.solutions;
+  const guide=guides[key];
+  const signIn=page==='support'||page==='integrations';
+  return <div className="fs-marketing"><Header/><main className="fs-static-page">
+    <span className="fs-eyebrow">FIELDSPHERE PLATFORM</span>
+    <h1>{title}</h1><p>{description}</p>
+    <div className="fs-static-benefits">{tools.map(tool=><span key={tool}><CheckCircle2/>{tool}</span>)}</div>
+    <Link className="fs-btn fs-primary" to={signIn?'/login':'/register'}>{signIn?'Sign in':'Register your company'} <ArrowRight size={17}/></Link>
+    <div className="fs-guide">
+      <section>
+        <h2>{guide.heading}</h2>
+        <ol>{guide.steps.map(([label,detail],index)=>
+          <li key={label}>
+            <span aria-hidden="true">{index+1}</span>
+            <div><h3>{label}</h3><p>{detail}</p></div>
+          </li>
+        )}</ol>
+        {feature&&<p className="fs-guide-note">Look under <strong>Tools and actions</strong> in each module. If an action is missing, check <strong>My Permissions</strong> or ask your administrator.</p>}
+      </section>
+      <aside>
+        <div className="fs-static-info">
+          <h2>{feature?'A day in the field':key==='support'?'Opening a support ticket':key==='resources'?'Your first visit':'How teams use FieldSphere'}</h2>
+          <p>{example}</p>
+        </div>
+        <nav aria-label="Related guides">
+          <h2>Related guides</h2>
+          {featureCards.filter(item=>guide.related.includes(item[3])).map(([name,,Icon,id])=>
+            <Link key={id} to={'/features/'+id}><Icon size={18}/>{name}<ArrowRight size={16}/></Link>
+          )}
+        </nav>
+      </aside>
+    </div>
+  </main><MarketingFooter/></div>
+}
 
 const preferredColumns:Record<string,string[]>={beats:['name','work_date','user_id','stops_count','completed_count','cancelled_at'],products:['name','sku','category_id','price_paise','max_discount_percent','is_active'],categories:['name','is_active'],orders:['reference','client_id','total_paise','paid_paise','balance_paise','payment_status'],targets:['name','sales_paise','collections_paise','visits'], 'site-stays':['user_id','geofence_id','site_type','site_group','entered_at','exited_at','duration_seconds','end_reason'],clients:['name','company','phone','email','address','created_at'],people:['name','email','phone','role','team','status'],tasks:['title','assigned_to','client_id','due_date','priority','status'],attendance:['user_id','date','check_in_at','check_out_at','status'],visits:['client_id','user_id','check_in_at','check_out_at','status'],leaves:['user_id','type','start_date','end_date','status'],expenses:['user_id','category','amount','date','status']};
 const hiddenField=(k:string)=>!(k in lookupPaths)||['category','leave_type'].includes(k)?/^(id|.*_id|password.*|.*token.*|.*secret.*|created_at|updated_at|deleted_at|current_page|last_page|per_page|links|.*_page_url|path|from|to)$/.test(k)||/^(assigned_to|created_by|reviewed_by)$/.test(k):false;
@@ -161,7 +273,7 @@ export function Registration(){
  const {user,loading}=useAuth();
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
- const [show,setShow]=useState(false);
+
  const op=operations.find(item=>item.id==='POST /companies/register')!;
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();
@@ -184,21 +296,23 @@ export function Registration(){
   }finally{setBusy(false)}
  }
  if(loading)return <div className="fs-loading">Checking session…</div>;
- if(user)return <main className="fs-registration"><div className="fs-auth-card"><p>Sign out before registering another company.</p><Link to="/workspace">Return to workspace</Link></div></main>;
- return <main className="fs-registration"><form className="fs-auth-card" onSubmit={submit}>
-  <Brand/>
+ if(user)return <AuthLayout><div className="fs-auth-card">
+  <h2>You’re signed in</h2><p>Sign out before registering another company.</p>
+  <Link className="fs-btn fs-primary" to="/workspace">Return to workspace</Link>
+ </div></AuthLayout>;
+ return <AuthLayout><form className="fs-auth-card fs-company-signup" onSubmit={submit}>
+  <span className="fs-eyebrow">GET STARTED</span>
   <h2>Register New Company</h2>
-  <p>Create a separate workspace. You’ll be its first administrator.</p>
-  <label>Company name<input required name="company_name" autoComplete="organization" maxLength={160}/></label>
-  <label>Admin name<input required name="admin_name" autoComplete="name" maxLength={160}/></label>
-  <label>Email address<input required name="email" type="email" autoComplete="email" maxLength={255}/></label>
-  <label>Password (12–72 characters)<input required name="password" type={show?'text':'password'} autoComplete="new-password" minLength={12} maxLength={72}/></label>
-  <label>Confirm password<input required name="password_confirmation" type={show?'text':'password'} autoComplete="new-password" minLength={12} maxLength={72}/></label>
-  <button className="fs-text-btn" type="button" onClick={()=>setShow(v=>!v)}>{show?'Hide passwords':'Show passwords'}</button>
+  <p>Create your company workspace. You’ll be its first administrator.</p>
+  <label>Company name<input required name="company_name" autoComplete="organization" placeholder="Your company name" maxLength={160}/></label>
+  <label>Admin name<input required name="admin_name" autoComplete="name" placeholder="Your full name" maxLength={160}/></label>
+  <label>Email address<input required name="email" type="email" autoComplete="email" placeholder="you@company.com" maxLength={255}/></label>
+  <RegistrationPassword/>
+  <RegistrationPassword confirm/>
   <ErrorBox error={error}/>
   <button className="fs-btn fs-primary" disabled={busy}>{busy?'Registering…':'Register company'}<ArrowRight size={17}/></button>
   <Link className="fs-btn fs-secondary" to="/login">Back to sign in</Link>
- </form></main>
+ </form></AuthLayout>
 }
 function AddEmployeeDrawer({op,onClose,onDone}:{op:Operation;onClose:()=>void;onDone:()=>void}){
  const roles=useRecords('/roles');
