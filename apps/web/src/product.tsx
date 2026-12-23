@@ -1,3 +1,5 @@
+import teamPhoto from './field-team.png';
+import {RoutePreview} from './RoutePreview';
 import {FieldTour} from './FieldTour';
 import {featureCards,publicPages,guides} from './marketingContent';
 import {RoleEditor,PermissionSummary} from './RoleEditor';
@@ -138,7 +140,7 @@ export function Login(){const [showPassword,setShowPassword]=useState(false);con
  {showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></div><ErrorBox error={error}/><button className="fs-btn fs-primary" disabled={busy||loading}>{busy?'Signing in…':'Sign in securely'}<ArrowRight size={17}/></button><Link className="fs-btn fs-secondary" to="/register"><Building2 size={18}/>Register New Company</Link></form></AuthLayout>}
 function Header(){const [open,O]=useState(false),[products,P]=useState(false);const {user}=useAuth();const location=useLocation();useEffect(()=>{O(false);P(false)},[location.pathname]);const featureLinks=featureCards.map(([title,,,slug])=>[title,slug]);return <header className="fs-site-header"><div className="fs-site-nav"><Brand/><nav className={'fs-site-links '+(open?'is-open':'')} aria-label="Main navigation"><div className="fs-product-link"><button type="button" aria-expanded={products} onClick={()=>P(!products)}>Products <ChevronDown size={15}/></button>{products&&<div className="fs-mega">{featureLinks.map(([label,slug])=><Link key={slug} to={'/features/'+slug} onClick={()=>{P(false);O(false)}}><CheckCircle2 size={17}/>{label}</Link>)}</div>}</div><Link to="/public/solutions">Solutions</Link><Link to="/public/integrations">Integrations</Link><Link to="/public/resources">Resources</Link><Link to="/public/support">Support</Link><Link to="/public/contact">Contact</Link><div className="fs-mobile-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div></nav><div className="fs-header-actions"><Link to={user?'/workspace':'/login'} className="fs-btn fs-primary">{user?'Open workspace':'Sign in'}<ArrowRight size={17}/></Link></div><IconButton className="fs-hamburger" onClick={()=>O(!open)} label={open?'Close navigation':'Open navigation'}>{open?<X/>:<Menu/>}</IconButton></div></header>}
 function MarketingFooter(){return <footer className="fs-footer"><div><Brand/><p>One connected platform for people on the move.</p></div><div><strong>Platform</strong><Link to="/features/tracking">Tracking</Link><Link to="/features/attendance">Attendance</Link><Link to="/features/tasks">Tasks</Link><Link to="/features/reports">Reports</Link></div><div><strong>Company</strong><Link to="/public/solutions">Solutions</Link><Link to="/public/support">Support</Link><Link to="/public/contact">Contact</Link><Link to="/login">Employee login</Link></div><div className="fs-footer-bottom">FieldSphere · Field sales and service management</div></footer>}
-export function Marketing(){return <div className="fs-marketing"><Header/><main><section className="fs-hero"><div className="fs-hero-content"><span className="fs-eyebrow"><span className="fs-live-dot"/> FIELD OPERATIONS PLATFORM</span><h1>Plan the route. <em>Follow the work.</em></h1><p>See who’s on shift, plan customer visits and track orders and payments from one workspace for field sales and service teams.</p><div className="fs-hero-actions"><Link className="fs-btn fs-primary" to="/register">Register your company <ArrowRight size={18}/></Link><Link className="fs-btn fs-outline" to="/public/solutions">Explore solutions <ArrowUpRight size={18}/></Link></div><div className="fs-hero-checks"><span><CheckCircle2/> Live GPS tracking</span><span><CheckCircle2/> Visit planning</span><span><CheckCircle2/> Sales reports</span></div></div><div className="fs-hero-art" aria-label="Illustrative user interface components, not employee data"><div className="fs-art-window"><div className="fs-art-top"><span className="fs-art-dot"/><span className="fs-art-dot"/><span className="fs-art-dot"/><b>Operations overview</b></div><div className="fs-art-layout"><div className="fs-art-menu">{[Layers,BarChart3,Users,Clock3,MapPin,ClipboardList].map((I,i)=><span key={i}><I size={19}/></span>)}</div><div className="fs-art-body"><h3>Bring every workday into focus.</h3><p>One place for attendance, visits and field activity.</p><div className="fs-art-boxes"><div><Clock3/> Attendance</div><div><Navigation/> GPS tracking</div><div><ClipboardCheck/> Tasks</div></div><div className="fs-art-map"><svg viewBox="0 0 540 210" role="img" aria-label="Decorative route illustration"><path d="M0 50H540M0 150H540M120 0V210M290 0V210M455 0V210" stroke="#d4e1e8" strokeWidth="9"/><path d="M20 183Q122 151 160 110T290 104T420 42T540 82" fill="none" stroke="#6558f5" strokeWidth="6" strokeDasharray="10 7" strokeLinecap="round"/><circle cx="160" cy="110" r="13" fill="#6558f5" stroke="white" strokeWidth="4"/><circle cx="420" cy="42" r="13" fill="#02b99f" stroke="white" strokeWidth="4"/></svg><span>Customer route</span></div></div></div></div><div className="fs-art-floating"><ShieldCheck size={22}/><b>Field tasks</b><span>From assignment to review</span></div></div></section><section className="fs-marketing-inner"><FieldTour/><div className="fs-section-title"><span className="fs-eyebrow">BUILT FOR FIELD TEAMS</span><h2>What does your team need today?</h2><p>Choose a tool to see how it fits into a day in the field.</p></div><div className="fs-feature-grid">{featureCards.map(([title,desc,Icon,slug])=><Link to={'/features/'+slug} className="fs-feature-card" key={slug as string}><span className="fs-feature-icon"><Icon size={25}/></span><h3>{title as string}</h3><p>{desc as string}</p><span>Explore feature <ArrowUpRight size={16}/></span></Link>)}</div><FieldTour byTeam/><section className="fs-questions">
+export function Marketing(){return <div className="fs-marketing"><Header/><main><section className="fs-hero"><div className="fs-hero-content"><span className="fs-eyebrow"><span className="fs-live-dot"/> FIELD OPERATIONS PLATFORM</span><h1>Plan the route. <em>Track each visit.</em></h1><p>Manage shifts, customer visits, orders and payments in one place for your field sales and service teams.</p><div className="fs-hero-actions"><Link className="fs-btn fs-primary" to="/register">Register your company <ArrowRight size={18}/></Link><Link className="fs-btn fs-outline" to="/public/solutions">Explore solutions <ArrowUpRight size={18}/></Link></div><div className="fs-hero-checks"><span><CheckCircle2/> Live GPS tracking</span><span><CheckCircle2/> Visit planning</span><span><CheckCircle2/> Sales reports</span></div></div><RoutePreview/></section><section className="fs-marketing-inner"><FieldTour/><div className="fs-section-title"><span className="fs-eyebrow">BUILT FOR FIELD TEAMS</span><h2>What does your team need today?</h2><p>Choose a tool to see how it fits into a day in the field.</p></div><div className="fs-feature-grid">{featureCards.map(([title,desc,Icon,slug])=><Link to={'/features/'+slug} className="fs-feature-card" key={slug as string}><span className="fs-feature-icon"><Icon size={25}/></span><h3>{title as string}</h3><p>{desc as string}</p><span>Explore feature <ArrowUpRight size={16}/></span></Link>)}</div><FieldTour byTeam/><section className="fs-questions">
   <div className="fs-section-title"><h2>Questions from field teams</h2></div>
   <details><summary>How do I plan repeat visits to the same shops?</summary><p>Use <Link to="/features/beats">beat planning</Link> to group regular stops into routes. For a one-off appointment or a change of date, use a visit plan.</p></details>
   <details><summary>How can I check how long a team member spent on site?</summary><p>Set a geofence around the site, then open Site History to review recorded time inside that boundary. Check the visit notes for the work completed.</p></details>
@@ -173,25 +175,58 @@ function ContactPage(){
   </div>
 }
 
+function OrderProgress(){
+  return <figcaption aria-hidden="true">
+    <CheckCircle2/>
+    <span className="order-stages">
+      <span>Order booked</span>
+      <span>Installation complete</span>
+      <span>Sales reviewed</span>
+    </span>
+  </figcaption>
+}
+
 export function MarketingPage(){
+  const stepsRef=useRef<HTMLOListElement>(null);
   const {page,slug}=useParams();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page, slug]);
+  useEffect(()=>{
+    if(page!=='solutions'||!stepsRef.current||!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        entry.target.classList.add('step-reached');
+        observer.unobserve(entry.target);
+      }
+    },{threshold:0.35});
+    stepsRef.current.querySelectorAll('li').forEach(step=>observer.observe(step));
+    return ()=>observer.disconnect();
+  },[page]);
   if(page==='contact')return <ContactPage/>;
   const feature=featureCards.find(item=>item[3]===slug);
   const [title,description,,key,tools,example]=feature??publicPages[page||'solutions']??publicPages.solutions;
   const guide=guides[key];
   const signIn=page==='support'||page==='integrations';
-  return <div className="fs-marketing"><Header/><main className="fs-static-page">
+  const intro=<>
     <span className="fs-eyebrow">FIELDSPHERE PLATFORM</span>
     <h1>{title}</h1><p>{description}</p>
     <div className="fs-static-benefits">{tools.map(tool=><span key={tool}><CheckCircle2/>{tool}</span>)}</div>
     <Link className="fs-btn fs-primary" to={signIn?'/login':'/register'}>{signIn?'Sign in':'Register your company'} <ArrowRight size={17}/></Link>
+  </>;
+  return <div className="fs-marketing"><Header/><main className={page==='solutions'?'fs-static-page solutions-page':'fs-static-page'}>
+    {page==='solutions'?<section className="solutions-intro">
+      <div>{intro}</div>
+      <figure>
+        <img src={teamPhoto} width="1536" height="1024" alt="Two field reps reviewing a tablet outside a shop"/>
+        <OrderProgress/>
+      </figure>
+    </section>:intro}
     <div className="fs-guide">
       <section>
         <h2>{guide.heading}</h2>
-        <ol>{guide.steps.map(([label,detail],index)=>
+        <ol ref={stepsRef}>{guide.steps.map(([label,detail],index)=>
           <li key={label}>
             <span aria-hidden="true">{index+1}</span>
             <div><h3>{label}</h3><p>{detail}</p></div>

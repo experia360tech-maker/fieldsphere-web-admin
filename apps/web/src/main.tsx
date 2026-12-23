@@ -24,3 +24,4 @@ if('serviceWorker' in navigator){
   });
   if(import.meta.env.PROD)navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js').catch(()=>{});
 }
+import './marketing.css';

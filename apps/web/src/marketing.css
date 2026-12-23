@@ -1,0 +1,167 @@
+.fs-marketing { --purple:#5844db; --purple-dark:#4331bc }
+.fs-marketing .fs-btn { border-radius:100px; padding:14px 22px }
+.fs-marketing .fs-hero {
+  background:radial-gradient(ellipse at 82% 45%,#e4dfff,transparent 54%),linear-gradient(#fafaff,#f5f6ff 80%,white);
+  color:#171937;
+  min-height:0;
+  padding-block:clamp(62px,8vw,124px);
+  grid-template-columns:1fr 1.06fr;
+  gap:3vw;
+}
+.fs-hero .fs-eyebrow { display:inline-flex;align-items:center;gap:10px;color:#5343b7;letter-spacing:1.6px }
+.fs-hero h1 { font-size:clamp(42px,5vw,70px);line-height:1.09 }
+.fs-hero em { display:block;color:#6045e6 }
+.fs-hero-content>p { color:#515d76;line-height:1.7 }
+.fs-hero .fs-outline { background:white;color:#282746;border-color:#d9daeb }
+.fs-hero-checks { color:#485570;font-size:12px;margin-top:26px }
+.fs-hero-checks svg { color:#088572 }
+.route-preview {
+  position:relative;
+  margin:0;
+  min-width:0;
+  container-type:inline-size;
+  border:6px solid white;
+  border-radius:32px;
+  box-shadow:0 30px 65px -25px #40348454,0 3px 10px #4535940c;
+}
+.route-preview>svg { display:block;width:100%;border-radius:26px }
+.route-line { stroke-dasharray:900;stroke-dashoffset:600 }
+.route-stop {
+  position:absolute;left:5%;top:79%;display:flex;align-items:center;
+  font-size:clamp(11px,2.65cqw,17px);font-weight:800;line-height:1.3;
+  gap:.8em;padding:.8em 1.1em;background:white;border-radius:1em;
+  box-shadow:0 10px 30px #23234c24;
+}
+.route-stop svg { width:2.3em;height:2.3em;padding:.5em;border-radius:50%;color:#007f6c;background:#d8faf0 }
+.route-stop small { display:block;color:#616882;font-weight:500;margin-top:.2em }
+.route-stop.next { left:auto;right:7%;top:auto;bottom:79% }
+.route-stop.next svg { color:#5940db;background:#efeaff }
+.fs-marketing .fs-feature-card p,.fs-marketing .fs-section-title p { color:#58667e }
+.fs-marketing .fs-feature-card:hover { border-color:#c5bcff;box-shadow:0 18px 45px #41308714 }
+@media(max-width:960px) {
+  .fs-marketing .fs-hero { grid-template-columns:minmax(0,1fr);gap:46px;text-align:center }
+  .fs-hero-content,.fs-hero h1,.fs-hero-content>p { margin-inline:auto }
+  .fs-hero-actions,.fs-hero-checks { justify-content:center }
+  .route-preview { width:min(100%,580px);margin:auto }
+  .fs-hero h1 { font-size:clamp(33px,9.7vw,62px) }
+}
+@keyframes public-enter { from { opacity:0;transform:translateY(18px) } }
+@keyframes trace-route { from { stroke-dashoffset:900 } }
+@keyframes gps-wave { from { r:24px;opacity:.45 } to { r:57px;opacity:0 } }
+@media(prefers-reduced-motion:no-preference) {
+  .fs-hero-content>*,.route-preview,.fs-marketing .fs-static-page { animation:public-enter .65s ease-out backwards }
+  .fs-hero-content h1 { animation-delay:.08s }
+  .fs-hero-content p,.route-preview { animation-delay:.16s }
+  .fs-hero-actions,.fs-hero-checks { animation-delay:.26s }
+  .route-line { animation:trace-route 1.6s .6s ease-in-out backwards }
+  .route-pulse { animation:gps-wave 1.55s 2.1s 2 ease-out }
+  .route-stop { animation:public-enter .5s .48s backwards }
+  .route-stop.next { animation-delay:1.85s }
+  .fs-marketing .fs-btn svg,.fs-marketing .fs-feature-icon { transition:transform .24s }
+  .fs-marketing .fs-btn:hover svg { transform:translateX(3px) }
+  .fs-marketing .fs-feature-card:hover .fs-feature-icon { transform:rotate(-7deg) scale(1.08) }
+  @supports (animation-timeline:view()) {
+    .fs-marketing .fs-section-title,.fs-marketing .fs-questions,.fs-marketing .fs-cta-banner {
+      animation:public-enter linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 65%;
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .fs-marketing * { transition:none!important;animation:none!important }
+}
+
+.solutions-page { max-width:1240px }
+.solutions-intro {
+  display:grid;
+  grid-template-columns:1fr 1.1fr;
+  align-items:center;
+  gap:5%;
+}
+.solutions-intro h1 { line-height:1.06;letter-spacing:-.055em;color:#191938 }
+.solutions-intro p { font-size:17px;color:#53627c;max-width:52ch }
+.solutions-intro .fs-static-benefits { gap:8px }
+.solutions-intro .fs-static-benefits span { padding:8px 10px }
+.solutions-intro figure { position:relative;margin:0 0 18px;isolation:isolate }
+.solutions-intro figure::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#e6e1ff;
+  transform:rotate(3deg);
+  border-radius:28px;
+  z-index:-1;
+}
+.solutions-intro img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:28px;
+  box-shadow:0 24px 48px -20px #30237055;
+}
+.solutions-intro figcaption {
+  position:absolute;
+  bottom:-18px;
+  left:6%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 20px;
+  border-radius:16px;
+  background:white;
+  font-weight:800;
+  font-size:14px;
+  box-shadow:0 10px 26px #29205e20;
+}
+.solutions-intro figcaption svg { color:#00846e }
+@media(max-width:880px) {
+  .solutions-intro { grid-template-columns:1fr;gap:40px;max-width:620px;margin:auto }
+}
+@keyframes team-arrive {
+  from { opacity:0;transform:translateY(16px) rotate(-2deg) scale(.96) }
+}
+@keyframes visit-check {
+  from { stroke-dashoffset:80 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .solutions-intro figure { animation:team-arrive .85s .12s ease-out backwards }
+  .solutions-intro figcaption { animation:public-enter .5s .8s backwards }
+  .solutions-intro figcaption svg * { stroke-dasharray:80;animation:visit-check .85s 1s ease-out backwards }
+}
+
+/* Follow a customer order from sales to service to review. */
+.order-stages { display:grid }
+.order-stages span { grid-area:1/1 }
+.order-stages span:not(:last-child) { opacity:0 }
+.solutions-page .fs-guide li { position:relative }
+.solutions-page .fs-guide li:not(:last-child)::before,
+.solutions-page .fs-guide li:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  top:34px;
+  bottom:-26px;
+  left:16px;
+  width:2px;
+  background:#e6e2ff;
+}
+.solutions-page .fs-guide li:not(:last-child)::after {
+  background:var(--purple);
+  transform-origin:top;
+  transform:scaleY(0);
+}
+.solutions-page .fs-guide .step-reached::after { transform:scaleY(1) }
+.solutions-page .fs-guide .step-reached>span { background:var(--purple);color:white }
+@keyframes order-stage {
+  0% { opacity:0;transform:translateY(6px) }
+  15%,85% { opacity:1;transform:none }
+  100% { opacity:0;transform:translateY(-6px) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .order-stages span:first-child { animation:order-stage 1.7s .85s both }
+  .order-stages span:nth-child(2) { animation:order-stage 1.7s 2.55s both }
+  .order-stages span:last-child { animation:public-enter .35s 4.25s backwards }
+  .solutions-page .fs-guide li>span { transition:background .3s,color .3s }
+  .solutions-page .fs-guide li:not(:last-child)::after { transition:transform .7s ease-in-out }
+  .solutions-page .fs-guide .step-reached>div { animation:public-enter .5s ease-out }
+}
