@@ -5,7 +5,7 @@ import {currentPosition} from './locationLookup';
 import {allows} from './access';
 import './tracking.css';
 
-type Status='Checking shift'|'Off duty'|'Locating'|'Sending GPS'|'Tracking active'|'GPS blocked'|'Offline'|'Paused'|'Retrying'|'View only';
+type Status='Checking shift'|'Off duty'|'Locating'|'Sending GPS'|'Tracking active'|'GPS blocked'|'Offline'|'Paused'|'Tracking error'|'View only';
 type State={status:Status;seconds:number;last:number;note:string};
 const initial:State={status:'Checking shift',seconds:60,last:0,note:''};
 const Tracking=createContext(initial);
@@ -22,7 +22,7 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
   useEffect(()=>{
     set(initial);
     if(!canRead)return;
-    let stopped=false,seconds=60,last=0,earliest=0,checked=false,denied=false;
+    let stopped=false,seconds=60,last=0,blocked=false,checked=false,denied=false;
     let timer:number|undefined,timeout:number|undefined,controller:AbortController|undefined;
     let permission:PermissionStatus|undefined;
     function show(status:Status,note=''){
@@ -39,7 +39,7 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
     }
     async function run(){
       cancel();
-      if(stopped)return;
+      if(stopped||blocked)return;
       if(document.hidden){show('Paused','Updates resume when this tab is visible.');return}
       if(!navigator.onLine){show('Offline','Waiting for a connection.');return}
       controller=new AbortController();
@@ -55,7 +55,7 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
         checked=settings.checked_in===true;
         if(!canSend){show('View only');schedule(seconds*1000);return}
         if(!checked){
-          last=earliest=0;
+          last=0;
           show('Off duty','Tracking starts automatically after check-in.');
           schedule(seconds*1000);
           return;
@@ -65,9 +65,9 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
           schedule(seconds*1000);
           return;
         }
-        const due=Math.max(earliest,last+seconds*1000);
+        const due=last+seconds*1000;
         if(due>Date.now()){
-          show(last?'Tracking active':'Retrying','Waiting for the next sample interval.');
+          show('Tracking active','Waiting for the next sample interval.');
           schedule(due-Date.now());
           return;
         }
@@ -81,23 +81,20 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
         await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy},false,signal);
         if(signal.aborted)return;
         last=Date.now();
-        earliest=0;
         show('Tracking active');
         schedule(seconds*1000);
       }catch(e){
         if(signal.aborted&&signal.reason!=='timeout')return;
         if(e instanceof ApiError&&e.status===401)return;
-        if(e instanceof ApiError&&e.status===409){
-          earliest=Date.now()+seconds*1000;
-          show('Retrying',e.message);
-          schedule(500);
-          return;
-        }
         denied=e instanceof Error&&e.name==='LocationPermissionDenied';
         const http=e instanceof ApiError&&e.status?' (HTTP '+e.status+')':'';
         const reason=signal.aborted?'Request timed out.':e instanceof Error?e.message:'Location unavailable.';
-        show(denied?'GPS blocked':'Retrying',stage+http+' — '+reason);
-        schedule(denied?seconds*1000:Math.min(seconds,30)*1000);
+        const endpoint=stage==='Sending GPS'?'POST /api/v1/locations':stage==='Checking shift'?'GET /api/v1/locations/settings':stage;
+        const message=endpoint+http+' — '+reason;
+        // Never replay an ambiguous or failed write. A manual retry takes a fresh fix.
+        blocked=true;
+        console.error('[Tracking]',message);
+        show(denied?'GPS blocked':'Tracking error',message+' Automatic submissions paused.');
       }finally{
         if(current===controller)window.clearTimeout(timeout);
       }
@@ -106,17 +103,19 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
       const action=(event as CustomEvent).detail;
       cancel();
       if(action==='logout'){stopped=true;return}
+      blocked=false;
       if(action==='out'){
-        checked=false;last=earliest=0;
+        checked=false;last=0;
         show('Off duty','Tracking stopped at checkout.');
         schedule(seconds*1000);
         return;
       }
-      if(action==='in'){last=earliest=0;show('Checking shift')}
+      if(action==='in'){last=0;show('Checking shift')}
       denied=false;
       void run();
     }
     function permissionChanged(){
+      if(denied&&permission?.state==='granted')blocked=false;
       denied=permission?.state==='denied';
       void run();
     }

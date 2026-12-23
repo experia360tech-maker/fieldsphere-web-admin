@@ -283,7 +283,7 @@ export function TrackingDashboard({refreshId}:{refreshId:number}){
         <p>On duty, GPS is shared with your manager and admins while this app is visible. Locking your phone or switching apps can interrupt updates.</p>
       </div>
       {status==='Off duty'?<Link to="/workspace/attendance" className="fs-btn fs-secondary">Attendance</Link>:
-        ['GPS blocked','Retrying','Offline'].includes(status)&&<button className="fs-btn fs-secondary" onClick={()=>shiftChanged('refresh')}>Retry</button>}
+        ['GPS blocked','Tracking error','Offline'].includes(status)&&<button className="fs-btn fs-secondary" onClick={()=>shiftChanged('refresh')}>Retry</button>}
     </div>
     <section className="fs-panel track-dashboard">
       <div className="track-tools"><h2>Live positions · {markers.length} of {results.length}</h2>
