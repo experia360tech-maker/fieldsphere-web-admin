@@ -49,10 +49,13 @@ export function currentPosition():Promise<Position>{
       const location=point({latitude:coords.latitude,longitude:coords.longitude});
       if(!location)return reject(Error('Invalid GPS reading. Please retry.'));
       resolve({...location,accuracy:coords.accuracy,captured:timestamp});
-    },error=>reject(Error(error.code===1
+    },error=>{const issue=Error(error.code===1
       ? 'Location access denied. Allow location in your browser settings and retry.'
       : error.code===3?'GPS timed out. Move to an open area and retry.'
-      :'GPS unavailable. Enable location services and retry.')),
+      :'GPS unavailable. Enable location services and retry.');
+      if(error.code===1)issue.name='LocationPermissionDenied';
+      reject(issue);
+    },
     {enableHighAccuracy:true,timeout:15000,maximumAge:0});
   });
 }

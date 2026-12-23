@@ -1,4 +1,5 @@
-import {Address} from './LocationLabel';
+import {TrackingProvider,TrackingIndicator,shiftChanged} from './TrackingProvider';
+import {TrackingDashboard} from './TrackingDashboard';
 import {AttendanceMap} from './AttendanceMap';
 import {LocationField} from './LocationField';
 import {currentPosition,lookup,locationText,lookupError,type Position} from './locationLookup';
@@ -59,7 +60,7 @@ export function AppProvider({children}:{children:React.ReactNode}){const [user,U
  async function refresh(){if(!hasToken()){U(null);L(false);return;}try{U(await profileWithAccess());}catch(e){U(null);if(e instanceof ApiError&&e.status===401)setToken('');}finally{L(false);}}
  useEffect(()=>{void refresh();const expired=()=>{U(null);L(false);};window.addEventListener('fieldsphere:expired',expired);return()=>window.removeEventListener('fieldsphere:expired',expired)},[]);
  async function signIn(email:string,password:string){L(true);try{await apiLogin(email,password);const profile=await profileWithAccess();if(!['admin','manager','employee'].includes(String(profile.role)))throw Error('Unsupported account role');U(profile);}finally{L(false);}}
- async function signOut(){try{await disconnectPush().catch(()=>{});await apiLogout();}finally{U(null);L(false);}}
+ async function signOut(){shiftChanged('logout');try{await disconnectPush().catch(()=>{});await apiLogout();}finally{U(null);L(false);}}
  useEffect(()=>{
   if(!user)return;
   let active=true;
@@ -90,7 +91,7 @@ export function AppProvider({children}:{children:React.ReactNode}){const [user,U
   window.addEventListener('fieldsphere:company-updated',load);
   return ()=>{active=false;window.removeEventListener('fieldsphere:company-updated',load)};
  },[user?.id,canReadCompany]);
- return <AuthCtx.Provider value={{user,companyName:canReadCompany?companyName:'',loading,signIn,signOut,refresh}}>{children}</AuthCtx.Provider>}
+ return <AuthCtx.Provider value={{user,companyName:canReadCompany?companyName:'',loading,signIn,signOut,refresh}}><TrackingProvider user={user}>{children}</TrackingProvider></AuthCtx.Provider>}
 function useAuth(){const v=useContext(AuthCtx);if(!v)throw Error('Auth provider missing');return v;}
 const roleOf=(u:R|null)=>String(u?.role||'');
 function Brand(){return <Link to="/" className="fs-brand"><span className="fs-mark"><Layers size={21}/></span><span>Field<span className="fs-accent">Sphere</span></span></Link>}
@@ -513,10 +514,15 @@ function OperationDrawer({op,entity,onClose,onDone}:{op:Operation;entity?:R;onCl
  const isDownload=op.download;
  const submitted=op.method==='GET'||['/travel/{id}/cancel','/leads/{id}/convert'].includes(op.path)?undefined:op.files.length?toFormData(payload,files):payload;
  const data=await request(path,op.method,submitted,isDownload);
+ if(op.id==='POST /attendance/check-in')shiftChanged('in');
+ if(op.id==='POST /attendance/check-out')shiftChanged('out');
+ if(op.id==='PATCH /locations/settings')shiftChanged('refresh');
  if(isDownload){const d=asObj(data);const blob=d.blob;if(!(blob instanceof Blob))throw Error('Download response unavailable');const filename=String(d.filename||`${op.module}-${new Date().toISOString().slice(0,10)}${path.includes('excel')?'.xml':path.includes('photos')||path.includes('photo')?'.jpg':'.csv'}`);downloadFile(blob,filename);S(true);}
  else {R(data);S(true);if(op.id==='PATCH /company')window.dispatchEvent(new Event('fieldsphere:company-updated'));if(op.method!=='GET')onDone();}
  }catch(e){E(failure(e));if(e instanceof ApiError){FE(e.fields);if(e.status===409&&op.module==='payroll')onDone()}}finally{U(false)}}
- return <div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section className="fs-drawer" role="dialog" aria-modal="true" aria-label={op.label}><header><div><span className="fs-eyebrow">WORKSPACE ACTION</span><h2>{op.label}</h2></div><IconButton label="Close form" onClick={onClose}><X/></IconButton></header><div className="fs-drawer-scroll"><div className="fs-info-note"><ShieldCheck size={18}/><span>Changes are sent to your real Laravel backend. No simulated response will be generated.</span></div><form onSubmit={execute} className="fs-operation-form">
+ return <div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section className="fs-drawer" role="dialog" aria-modal="true" aria-label={op.label}><header><div><span className="fs-eyebrow">WORKSPACE ACTION</span><h2>{op.label}</h2></div><IconButton label="Close form" onClick={onClose}><X/></IconButton></header><div className="fs-drawer-scroll"><div className="fs-info-note"><ShieldCheck size={18}/><span>{op.id==='POST /attendance/check-in'&&allows(user,'/locations','POST')
+   ?'Checking in starts GPS sharing with your manager and admins while the app is visible. Tracking stops at checkout.'
+   :'Changes are sent to your real Laravel backend. No simulated response will be generated.'}</span></div><form onSubmit={execute} className="fs-operation-form">
  {editingSite?<label className="fs-field"><span>Select site *</span>
    <select value={vars.id||''} required disabled={sites.busy} onChange={e=>V({id:e.target.value})}>
      <option value="">{sites.busy?'Loading sites…':'Choose site'}</option>
@@ -573,65 +579,9 @@ function ActualMap({records,mode}:{records:R[];mode:'locations'|'clients'|'geofe
  if(mode==='history'&&positions.length>1)L.polyline(positions,{color:'#6558f5',weight:4}).addTo(map);
  if(positions.length){if(positions.length===1)map.setView(positions[0],mode==='locations'?17:13);else map.fitBounds(L.latLngBounds(positions),{padding:[26,26],maxZoom:18});}else if(mode!=='locations')N('No coordinates available in the backend response.');
  }).catch(e=>N(failure(e)));return()=>{disposed=true;cleanup()};},[records,mode]);return <div className="fs-map-frame"><div ref={el} className="fs-live-map" aria-label="Map of actual backend locations"/>{notice&&<p className="fs-map-note">{notice}</p>}</div>}
-function LocationSharing({onActivity,checkedIn,seconds}:{onActivity:()=>void;checkedIn:boolean|null;seconds:number}){
- const [sample,setSample]=useState<Position|null>(null);
- const [enabled,setEnabled]=useState(false);
- const [message,setMessage]=useState('');
- const [count,setCount]=useState(0);
- const refresh=useRef(onActivity);
- refresh.current=onActivity;
- useEffect(()=>{
-   if(checkedIn===false){setEnabled(false);setSample(null);setMessage('')}
-   if(!checkedIn||!enabled)return;
-   let stopped=false;
-   let timer:number|undefined;
-   async function ping(){
-     setMessage('Getting your current GPS position…');
-     try{
-       const fix=await currentPosition();
-       if(stopped)return;
-       await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy});
-       if(stopped)return;
-       setSample(fix);
-       setCount(c=>c+1);
-       setMessage('GPS shared at '+new Date().toLocaleTimeString());
-       refresh.current();
-     }catch(error){
-       if(stopped)return;
-       setMessage(failure(error));
-       if(error instanceof ApiError&&error.status===409)refresh.current();
-       if(!(error instanceof ApiError)||[401,403].includes(error.status)){
-         setEnabled(false);
-         return;
-       }
-     }
-     // Measure from completion so latency cannot put two samples inside one interval.
-     if(!stopped)timer=window.setTimeout(ping,seconds*1000);
-   }
-   void ping();
-   return ()=>{stopped=true;window.clearTimeout(timer)};
- },[enabled,checkedIn,seconds]);
- return <div className="fs-sharing">
-   <div><h3>Share my location while on duty</h3>
-     <p>Check in, allow location access and keep Live Tracking open. Your manager and company admins can see your shared position.</p>
-     <span className="fs-small-note">Update interval: {seconds} seconds · Submitted this session: {count}</span>
-   </div>
-   <div><button className={'fs-btn '+(enabled?'fs-secondary':'fs-primary')} disabled={!checkedIn&&!enabled}
-     onClick={()=>{setSample(null);setMessage('');setEnabled(!enabled)}}>
-     {enabled?'Stop GPS sharing':'Start GPS sharing'}<Navigation size={17}/></button>
-     {checkedIn===false&&<Link className="fs-text-btn" to="/workspace/attendance">Check in to enable GPS sharing</Link>}
-   </div>
-   {enabled&&sample&&<Address position={sample}/>}
-   {message&&<p className="fs-sharing-message" role="status">{message}</p>}
- </div>
-}
 function CustomerMap(){const [rows,R]=useState<R[]>([]),[error,E]=useState(''),[busy,B]=useState(true),[page,P]=useState(1),[last,L]=useState(1);
  useEffect(()=>{let cancelled=false;B(true);request('/clients/map?page='+page).then(v=>{if(cancelled)return;R(collection(v));L(pages(v).last)}).catch(e=>{if(!cancelled){R([]);L(1);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[page]);
  return <section className="fs-panel"><div className="fs-panel-head"><div><h2>Customer territory map</h2><p>Real customer coordinates from <code>GET /clients/map</code> — page {page} of {last}.</p></div></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading customer coordinates…</div>:<ActualMap mode="clients" records={rows}/>}<div className="fs-pagination"><button disabled={page===1} onClick={()=>P(p=>p-1)} aria-label="Previous customer map page"><ChevronLeft/></button><button disabled={page>=last} onClick={()=>P(p=>p+1)} aria-label="Next customer map page"><ChevronRight/></button></div></section>}
-function RouteHistory(){const [date,D]=useState(nowDate()),[userId,U]=useState(''),[data,R]=useState<unknown>(null),[err,E]=useState(''),[busy,B]=useState(false),[play,P]=useState(false),[position,S]=useState(0);const history=collection(asObj(data).timeline);const visible=play?history.slice(0,Math.max(1,position)):history;
- useEffect(()=>{if(!play||!history.length)return;const t=window.setInterval(()=>S(v=>{if(v>=history.length){P(false);return history.length;}return v+1}),700);return()=>window.clearInterval(t)},[play,history.length]);
- async function load(e:React.FormEvent){e.preventDefault();P(false);S(0);B(true);E('');const query=new URLSearchParams({date,timezone:'Asia/Kolkata'});if(userId.trim())query.set('user_id',userId.trim());try{R(await request('/locations/history?'+query));}catch(e){E(failure(e))}finally{B(false)}}
- return <section className="fs-panel"><div className="fs-panel-head"><div><h2>GPS route history and playback</h2><p>Route samples and daily distance come from <code>GET /locations/history</code>.</p></div></div><form className="fs-history-form" onSubmit={load}><label>Day<input type="date" value={date} required onChange={e=>D(e.target.value)}/></label><label>User ID (leave blank for yourself)<input type="number" min="1" value={userId} onChange={e=>U(e.target.value)}/></label><button className="fs-btn fs-primary" disabled={busy}>{busy?'Loading…':'Load route'}<ArrowRight size={17}/></button></form><ErrorBox error={err}/>{data!=null&&<><div className="fs-route-stats"><span>Recorded distance: <strong>{(Number(asObj(data).distance_m||0)/1000).toFixed(2)} km</strong></span><span>GPS samples: <strong>{history.length}</strong></span>{history.length>1&&<button className="fs-btn fs-secondary" onClick={()=>{if(!play)S(1);P(!play)}}>{play?'Pause playback':'Play route'} <Navigation size={17}/></button>}</div><ActualMap mode="history" records={visible}/><DataTable value={asObj(data).timeline}/></>}</section>}
 const defaultPath=(mod:string):string=>{const p=modulePrimary[mod]||'/dashboard';const qs=new URLSearchParams();if(mod==='targets'){qs.set('period','daily');qs.set('date',nowDate())}if(mod==='shifts'||mod==='reports'||mod==='sales'){qs.set('from',nowDate());qs.set('to',nowDate())}if(mod==='tracking'||mod==='attendance'||mod==='tasks'||mod==='clients')qs.set('page','1');return p+(qs.size?'?'+qs:'');};
 function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number;onRefresh:()=>void}){const {user}=useAuth();const role=roleOf(user);const [value,V]=useState<unknown>(null),[busy,B]=useState(false),[error,E]=useState(''),[search,S]=useState(''),[selected,A]=useState<Operation|null>(null),[entity,T]=useState<R|undefined>(undefined),[page,P]=useState(1),[detail,D]=useState<R|null>(null),[date,DateState]=useState(nowDate()),[period,Period]=useState('daily');const accessible=operations.filter(op=>op.module===module && canUse(user,op));const primary=modulePrimary[module];const read=accessible.find(op=>op.method==='GET'&&op.path===primary);
  const [attendanceUser,setAttendanceUser]=useState('');
@@ -659,60 +609,32 @@ function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number
  },[alertSearch,module,primary,read]);
  const title=navItems.find(a=>a[0]===module)?.[1]||phrase(module);
  useEffect(()=>{S('');P(1);D(null);A(null)},[module]);
- useEffect(()=>{if(!read)return;let cancelled=false;B(true);E('');const path=defaultPath(module);const u=new URL(path,'https://fieldsphere.invalid');const scope=scopeFor(primary,user);if(scope)u.searchParams.set('scope',scope);if(teamAttendance&&attendanceUser)u.searchParams.set('user_id',attendanceUser);if(page>1)u.searchParams.set('page',String(page));if(module==='reports'||module==='shifts'||module==='sales'){u.searchParams.set('from',date);u.searchParams.set('to',date)}if(module==='targets'){u.searchParams.set('period',period);u.searchParams.set('date',date)}if(module==='beats')u.searchParams.set('work_date',date);if(module==='site-stays')u.searchParams.set('date',date);const full=u.pathname+u.search;request(full).then(r=>{if(!cancelled)V(r)}).catch(e=>{if(!cancelled){V(null);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[module,page,refreshId,date,period,read?.id,teamAttendance,attendanceUser]);
+ useEffect(()=>{if(!read||module==='tracking')return;let cancelled=false;B(true);E('');const path=defaultPath(module);const u=new URL(path,'https://fieldsphere.invalid');const scope=scopeFor(primary,user);if(scope)u.searchParams.set('scope',scope);if(teamAttendance&&attendanceUser)u.searchParams.set('user_id',attendanceUser);if(page>1)u.searchParams.set('page',String(page));if(module==='reports'||module==='shifts'||module==='sales'){u.searchParams.set('from',date);u.searchParams.set('to',date)}if(module==='targets'){u.searchParams.set('period',period);u.searchParams.set('date',date)}if(module==='beats')u.searchParams.set('work_date',date);if(module==='site-stays')u.searchParams.set('date',date);const full=u.pathname+u.search;request(full).then(r=>{if(!cancelled)V(r)}).catch(e=>{if(!cancelled){V(null);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[module,page,refreshId,date,period,read?.id,teamAttendance,attendanceUser]);
  const rows=useMemo(()=>collection(value),[value]);
- const liveRows=useMemo(()=>module==='tracking'?rows.filter(row=>point(asObj(row.location))):[],[module,rows]);
  const p=pages(value);
- const [checkedIn,setCheckedIn]=useState<boolean|null>(null);
- const [seconds,setSeconds]=useState(60);
- const [settingsError,setSettingsError]=useState('');
- const refreshTracking=useRef(onRefresh);
- refreshTracking.current=onRefresh;
- useEffect(()=>{
-   if(module!=='tracking'||!read)return;
-   const controller=new AbortController();
-   request('/locations/settings','GET',undefined,false,controller.signal).then(response=>{
-     if(controller.signal.aborted)return;
-     const settings=asObj(response);
-     setSeconds(Math.max(15,Number(settings.location_interval_seconds)||60));
-     setCheckedIn(Boolean(settings.checked_in));
-     setSettingsError('');
-   }).catch(error=>{
-     if(controller.signal.aborted)return;
-     setCheckedIn(null);
-     setSettingsError(failure(error));
-   });
-   return ()=>controller.abort();
- },[module,read,refreshId]);
- useEffect(()=>{
-   if(module!=='tracking'||!read)return;
-   const refresh=()=>refreshTracking.current();
-   const timer=window.setInterval(refresh,seconds*1000);
-   window.addEventListener('focus',refresh);
-   return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh)};
- },[module,seconds,read]);
+ if(module==='tracking')return <>
+   <div className="fs-section-head">
+     <div><h1>Live Tracking</h1><p>View on-duty locations and review recorded journeys.</p></div>
+     <div className="fs-page-actions">
+       {accessible.filter(op=>op.id==='PATCH /locations/settings').map(op=>
+         <button key={op.id} className="fs-btn fs-secondary" onClick={()=>A(op)}>Tracking interval</button>)}
+       <button className="fs-btn fs-secondary" onClick={()=>{shiftChanged('refresh');onRefresh()}}><RefreshCw size={17}/> Refresh</button>
+     </div>
+   </div>
+   {read&&<TrackingDashboard refreshId={refreshId}/>}
+   {detail&&<section className="fs-panel"><button className="fs-text-btn" onClick={()=>D(null)}>Close notification</button><RecordDetails record={detail}/></section>}
+   {selected&&<OperationDrawer op={selected} onClose={()=>A(null)} onDone={onRefresh}/>}
+ </>;
  return <><div className="fs-section-head"><div><span className="fs-eyebrow">LIVE / {role.toUpperCase()}</span><h1>{title}</h1><p>{moduleInfo[module]}</p></div><div className="fs-page-actions"><button className="fs-btn fs-secondary" onClick={onRefresh} disabled={busy}><RefreshCw size={17}/>Refresh</button>{accessible.filter(x=>x.method==='POST'&&!x.path.includes('{')).slice(0,module==='attendance'?2:1).map(op=><button className="fs-btn fs-primary" key={op.id} onClick={()=>{A(op);T(undefined)}}><Plus size={17}/>{op.label}</button>)}</div></div>
- {module==='tracking'&&read&&<>
-   <ErrorBox error={settingsError}/>
-   {allows(user,'/locations','POST')&&<LocationSharing checkedIn={checkedIn} seconds={seconds} onActivity={onRefresh}/>}
-   <section className="fs-panel fs-on-shift">
-     <div className="fs-panel-head"><div><h2>{role==='employee'?'My live location':'On-shift map'}</h2>
-       <p role="status">{error?'Could not load live locations. Try Refresh.':busy&&!value?'Looking for GPS updates…':
-         liveRows.length?liveRows.length+' active on this page · Refreshes every '+seconds+' seconds':
-         'No recent GPS points on this page. Check-in alone does not start GPS sharing. Points expire after '+seconds*2+' seconds or at checkout.'}</p>
-     </div></div>
-     <ActualMap records={liveRows} mode="locations"/>
-   </section>
- </>}
  {module==='targets'&&<label className="fs-date-filter">Period <select value={period} onChange={e=>{Period(e.target.value);P(1)}}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>}{(['reports','shifts','sales','targets','beats','site-stays'].includes(module))&&<label className="fs-date-filter">Date <input type="date" value={date} onChange={e=>{DateState(e.target.value);P(1)}}/></label>}
  {teamAttendance&&<label className="fs-field fs-attendance-user"><span>View attendance · punches always use your own account</span>
    <LookupInput f={{key:'user_id',type:'number',required:false}} path="/employees" value={attendanceUser}
      onChange={id=>{setAttendanceUser(id);P(1);S('');V(null);D(null)}}/>
  </label>}
  {module==='attendance'&&!busy&&!error&&<AttendanceMap rows={rows}/>}
- <div className="fs-panel fs-record-panel"><div className="fs-panel-head fs-list-head"><div><h2>{module==='tracking'?'Active location records':module==='company'?'Company information':title+' records'}</h2><p>Browse and manage your records.</p></div><label className="fs-search"><Search size={17}/><input value={search} onChange={e=>S(e.target.value)} placeholder="Search displayed records"/></label></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading from backend…</div>:!error?<DataTable value={value} search={search} module={module} onSelect={r=>{D(r);const op=accessible.find(o=>o.method==='GET'&&o.path===primary+'/{id}');if(op&&r.id!=null)request(op.path.replace('{id}',encodeURIComponent(String(r.id)))).then(v=>D(old=>old?.id===r.id?{id:r.id,...asObj(v)}:old)).catch(e=>E(failure(e)))}}/>:null}
+ <div className="fs-panel fs-record-panel"><div className="fs-panel-head fs-list-head"><div><h2>{module==='company'?'Company information':title+' records'}</h2><p>Browse and manage your records.</p></div><label className="fs-search"><Search size={17}/><input value={search} onChange={e=>S(e.target.value)} placeholder="Search displayed records"/></label></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading from backend…</div>:!error?<DataTable value={value} search={search} module={module} onSelect={r=>{D(r);const op=accessible.find(o=>o.method==='GET'&&o.path===primary+'/{id}');if(op&&r.id!=null)request(op.path.replace('{id}',encodeURIComponent(String(r.id)))).then(v=>D(old=>old?.id===r.id?{id:r.id,...asObj(v)}:old)).catch(e=>E(failure(e)))}}/>:null}
  {!busy&&p.last>1&&<div className="fs-pagination"><span>Page {p.page} of {p.last} · {p.total} records</span><button disabled={page<=1} onClick={()=>P(page-1)} aria-label="Previous page"><ChevronLeft/></button><button disabled={page>=p.last} onClick={()=>P(page+1)} aria-label="Next page"><ChevronRight/></button></div>}</div>
- {module==='tracking'&&role!=='employee'&&<RouteHistory/>}{module==='clients'&&<CustomerMap/>}
+ {module==='clients'&&<CustomerMap/>}
  {module==='geofences'&&role!=='employee'&&<div className="fs-panel"><div className="fs-panel-head"><h2>Coverage boundaries</h2><p>Only points returned by Laravel are displayed.</p></div><ActualMap records={rows} mode="geofences"/></div>}
  {detail&&<div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)D(null)}}><section className="fs-drawer fs-record-drawer" role="dialog" aria-modal="true" aria-label="Record details"><header><h2>{render(detail.name??detail.title??'Record details')}</h2><IconButton onClick={()=>D(null)} label="Close details"><X size={18}/></IconButton></header><div className="fs-drawer-scroll">{module==='attendance'&&<AttendanceMap rows={[detail]}/>}<RecordDetails record={detail}/>{module==='tasks'&&allows(user,'/tasks','POST')&&String(detail.assigned_to)===String(user?.id)&&['pending','in_progress'].includes(String(detail.status))&&<TaskCompletion key={String(detail.id)} task={detail} onDone={()=>{D(null);onRefresh()}}/>}<div className="fs-selected-actions">{accessible.filter(op=>op.path.includes('{id}')).map(op=><button className="fs-btn fs-secondary" key={op.id} onClick={()=>{A(op);T(detail);D(null)}}>{op.label}<ArrowUpRight size={16}/></button>)}</div>{module==='clients'&&<ActualMap records={[detail]} mode="clients"/>}</div></section></div>}
  <div className="fs-panel fs-action-panel"><div className="fs-panel-head"><div><h2>Tools and actions</h2><p>Manage records and access additional tools for this module.</p></div></div><div className="fs-operation-grid">{accessible.filter(op=>op.id!=='GET /roles').map(op=><button type="button" key={op.id} onClick={()=>{A(op);T(undefined)}} className="fs-action-card"><strong>{op.label}</strong><small>{op.download?'Download file':op.method==='GET'?'View records':'Manage records'}</small><ArrowUpRight className="fs-action-arrow" size={17}/></button>)}</div>{!accessible.length&&<Empty text="No documented operations for this role."/>}</div>
@@ -722,4 +644,4 @@ function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number
  </>}
 function Sidebar({open,onClose,role}:{open:boolean;onClose:()=>void;role:string}){const {module}=useParams();const {user,signOut,companyName}=useAuth();const nav=useNavigate();const current=module||(canViewModule('overview',user)?'overview':'permissions');const available=navItems.filter(([id])=>canViewModule(id,user));
  return <><button className={'fs-sidebar-shade '+(open?'is-open':'')} aria-label="Close navigation" onClick={onClose}/><aside className={'fs-sidebar '+(open?'is-open':'')}><div className="fs-sidebar-logo"><Brand/><IconButton label="Close sidebar" onClick={onClose} className="fs-sidebar-close"><X size={20}/></IconButton></div><div className="fs-workspace-label">{companyName&&<strong className="fs-company-name" title={companyName}>{companyName}</strong>}{role.toUpperCase()} WORKSPACE</div><nav aria-label="Workspace navigation">{groups.map(group=><React.Fragment key={group.name}><div className="fs18-navgroup">{group.name}</div>{group.ids.map(id=>available.find(x=>x[0]===id)).filter((x):x is typeof available[number]=>!!x).map(([id,name,Icon])=><Link className={'fs-navitem '+(current===id?'is-active':'')} to={id==='overview'?'/workspace':'/workspace/'+id} key={id} onClick={onClose}><Icon size={19}/><span>{name}</span>{current===id&&<span className="fs-nav-active-dot"/>}</Link>)}</React.Fragment>)}</nav><div className="fs-sidebar-bottom"><div className="fs-sidebar-user"><span>{String(user?.name||'').slice(0,1).toUpperCase()}</span><div><strong>{String(user?.name||'Account')}</strong><small>{role}</small></div></div><button className="fs-navitem fs-logout" onClick={async()=>{await signOut();nav('/login')}}><LogOut size={19}/>Sign out</button></div></aside></>}
-export function Workspace(){const {user,loading}=useAuth();const nav=useNavigate();const loc=useLocation();const {module}=useParams();const [mobile,M]=useState(false),[refreshId,R]=useState(0);const role=roleOf(user);useEffect(()=>{M(false)},[loc.pathname]);useEffect(()=>{if(!loading&&!user)nav('/login',{replace:true,state:{from:loc.pathname+loc.search}})},[loading,user,nav]);if(loading)return <div className="fs-loading-screen"><span className="fs-mark"><Layers/></span><h2>Connecting to your workspace</h2><p>Checking your backend session…</p></div>;if(!user)return null;const current=module||(canViewModule('overview',user)?'overview':'permissions');const valid=navItems.some(x=>x[0]===current)&&canViewModule(current,user);return <div className="fs-app"><Sidebar open={mobile} onClose={()=>M(false)} role={role}/><div className="fs-main"><header className="fs-topbar"><IconButton onClick={()=>M(true)} label="Open workspace navigation" className="fs-sidebar-toggle"><Menu size={21}/></IconButton><div className="fs-breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>{navItems.find(x=>x[0]===current)?.[1]||'Overview'}</strong></div><div className="fs-top-actions">{allows(user,'/push/device','PUT')&&<PushControl key={String(user.id)}/>}<span className="fs-connected"><span className="fs-live-dot"/> Live data mode</span><Link to="/" title="Public website"><Globe2 size={18}/></Link><span className="fs-profile-name">{String(user.name||role)}</span><div className="fs-user-avatar" title={String(user.name||role)}>{String(user.name||role).slice(0,1).toUpperCase()}</div></div></header><main className="fs-page" id="content">{valid?(current==='overview'?<Dashboard refreshId={refreshId}/>:<ModulePage key={current+loc.search+JSON.stringify(user.grants)} module={current} refreshId={refreshId} onRefresh={()=>{if(current==='permissions')window.dispatchEvent(new Event('fieldsphere:refresh-access'));R(x=>x+1)}}/>):<div className="fs-panel"><h2>Module unavailable</h2><p>No backend operations are available to your account for this module.</p><Link className="fs-btn fs-primary" to="/workspace">Go to workspace</Link></div>}</main></div></div>}
+export function Workspace(){const {user,loading}=useAuth();const nav=useNavigate();const loc=useLocation();const {module}=useParams();const [mobile,M]=useState(false),[refreshId,R]=useState(0);const role=roleOf(user);useEffect(()=>{M(false)},[loc.pathname]);useEffect(()=>{if(!loading&&!user)nav('/login',{replace:true,state:{from:loc.pathname+loc.search}})},[loading,user,nav]);if(loading)return <div className="fs-loading-screen"><span className="fs-mark"><Layers/></span><h2>Connecting to your workspace</h2><p>Checking your backend session…</p></div>;if(!user)return null;const current=module||(canViewModule('overview',user)?'overview':'permissions');const valid=navItems.some(x=>x[0]===current)&&canViewModule(current,user);return <div className="fs-app"><Sidebar open={mobile} onClose={()=>M(false)} role={role}/><div className="fs-main"><header className="fs-topbar"><IconButton onClick={()=>M(true)} label="Open workspace navigation" className="fs-sidebar-toggle"><Menu size={21}/></IconButton><div className="fs-breadcrumb"><span>Workspace</span><ChevronRight size={14}/><strong>{navItems.find(x=>x[0]===current)?.[1]||'Overview'}</strong></div><div className="fs-top-actions">{allows(user,'/push/device','PUT')&&<PushControl key={String(user.id)}/>}{allows(user,'/locations')&&<TrackingIndicator/>}<Link to="/" title="Public website"><Globe2 size={18}/></Link><span className="fs-profile-name">{String(user.name||role)}</span><div className="fs-user-avatar" title={String(user.name||role)}>{String(user.name||role).slice(0,1).toUpperCase()}</div></div></header><main className="fs-page" id="content">{valid?(current==='overview'?<Dashboard refreshId={refreshId}/>:<ModulePage key={current+loc.search+JSON.stringify(user.grants)} module={current} refreshId={refreshId} onRefresh={()=>{if(current==='permissions')window.dispatchEvent(new Event('fieldsphere:refresh-access'));R(x=>x+1)}}/>):<div className="fs-panel"><h2>Module unavailable</h2><p>No backend operations are available to your account for this module.</p><Link className="fs-btn fs-primary" to="/workspace">Go to workspace</Link></div>}</main></div></div>}
