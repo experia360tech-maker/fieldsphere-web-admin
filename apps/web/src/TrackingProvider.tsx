@@ -5,7 +5,7 @@ import {currentPosition} from './locationLookup';
 import {allows} from './access';
 import './tracking.css';
 
-type Status='Checking shift'|'Off duty'|'Locating'|'Tracking active'|'GPS blocked'|'Offline'|'Paused'|'Retrying'|'View only';
+type Status='Checking shift'|'Off duty'|'Locating'|'Sending GPS'|'Tracking active'|'GPS blocked'|'Offline'|'Paused'|'Retrying'|'View only';
 type State={status:Status;seconds:number;last:number;note:string};
 const initial:State={status:'Checking shift',seconds:60,last:0,note:''};
 const Tracking=createContext(initial);
@@ -45,10 +45,12 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
       controller=new AbortController();
       const signal=controller.signal;
       const current=controller;
-      timeout=window.setTimeout(()=>current.abort('timeout'),45000);
+      let stage='Checking shift';
+      timeout=window.setTimeout(()=>current.abort('timeout'),30000);
       try{
         const settings=await request('/locations/settings','GET',undefined,false,signal) as {checked_in:boolean;location_interval_seconds:number};
         if(signal.aborted)return;
+        window.clearTimeout(timeout);
         seconds=Math.min(3600,Math.max(15,Number(settings.location_interval_seconds)||60));
         checked=settings.checked_in===true;
         if(!canSend){show('View only');schedule(seconds*1000);return}
@@ -69,9 +71,13 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
           schedule(due-Date.now());
           return;
         }
-        if(!last)show('Locating');
-        const fix=await currentPosition();
+        stage='Getting GPS';
+        show('Locating','Waiting for your device. Allow location access and keep this tab visible.');
+        const fix=await currentPosition(signal);
         if(signal.aborted||document.hidden)return;
+        stage='Sending GPS';
+        show('Sending GPS','GPS captured. Waiting for the server to confirm.');
+        timeout=window.setTimeout(()=>current.abort('timeout'),30000);
         await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy},false,signal);
         if(signal.aborted)return;
         last=Date.now();
@@ -88,7 +94,9 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
           return;
         }
         denied=e instanceof Error&&e.name==='LocationPermissionDenied';
-        show(denied?'GPS blocked':'Retrying',signal.aborted?'Location request timed out.':e instanceof Error?e.message:'Location unavailable.');
+        const http=e instanceof ApiError&&e.status?' (HTTP '+e.status+')':'';
+        const reason=signal.aborted?'Request timed out.':e instanceof Error?e.message:'Location unavailable.';
+        show(denied?'GPS blocked':'Retrying',stage+http+' — '+reason);
         schedule(denied?seconds*1000:Math.min(seconds,30)*1000);
       }finally{
         if(current===controller)window.clearTimeout(timeout);
@@ -104,7 +112,7 @@ export function TrackingProvider({user,children}:{user:Record<string,unknown>|nu
         schedule(seconds*1000);
         return;
       }
-      if(action==='in'){last=earliest=0;show('Locating')}
+      if(action==='in'){last=earliest=0;show('Checking shift')}
       denied=false;
       void run();
     }

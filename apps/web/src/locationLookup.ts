@@ -42,8 +42,15 @@ export function lookupError(error:unknown){
   return 'Address lookup unavailable. Try again later.';
 }
 
-export function currentPosition():Promise<Position>{
-  return new Promise((resolve,reject)=>{
+export function currentPosition(signal?:AbortSignal):Promise<Position>{
+  // A browser's GPS timeout may not cover time spent waiting for permission.
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  let abort:()=>void;
+  return new Promise<Position>((resolve,reject)=>{
+    abort=()=>reject(new DOMException('Location cancelled','AbortError'));
+    if(signal?.aborted)return abort();
+    signal?.addEventListener('abort',abort,{once:true});
+    timer=setTimeout(()=>reject(Error('No GPS response. Allow location access and check device location services.')),20000);
     if(!navigator.geolocation)return reject(Error('GPS unavailable. Use HTTPS and enable location services.'));
     navigator.geolocation.getCurrentPosition(({coords,timestamp})=>{
       const location=point({latitude:coords.latitude,longitude:coords.longitude});
@@ -57,6 +64,9 @@ export function currentPosition():Promise<Position>{
       reject(issue);
     },
     {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  }).finally(()=>{
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',abort);
   });
 }
 

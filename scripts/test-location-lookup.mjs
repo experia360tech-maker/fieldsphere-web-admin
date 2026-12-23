@@ -78,3 +78,18 @@ assert.equal((await match({...provider,distance_m:150})).warning,'');
 assert.equal((await match({...provider,distance_m:0})).distance,'0 m away');
 assert.equal((await match({...provider,distance_m:null})).distance,'');
 console.log('PASS office, client, deduplication, nullable confidence and 150 m threshold');
+
+navigator.geolocation.getCurrentPosition=()=>{};
+const controller=new AbortController();
+const pending=currentPosition(controller.signal);
+controller.abort();
+await assert.rejects(pending,{name:'AbortError'});
+const realTimer=globalThis.setTimeout;
+try{
+  globalThis.setTimeout=(callback,ms)=>{
+    assert.equal(ms,20000);
+    return realTimer(callback,0);
+  };
+  await assert.rejects(currentPosition(),/No GPS response/);
+}finally{globalThis.setTimeout=realTimer}
+console.log('PASS cancelled and unresponsive device GPS requests');
