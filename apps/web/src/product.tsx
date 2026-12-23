@@ -550,7 +550,9 @@ function OperationDrawer({op,entity,onClose,onDone}:{op:Operation;entity?:R;onCl
  </div></section></div>}
 
 function ActualMap({records,mode}:{records:R[];mode:'locations'|'clients'|'geofences'|'history'}){const el=useRef<HTMLDivElement>(null);const [notice,N]=useState('');useEffect(()=>{if(!el.current)return;N('');let disposed=false;let cleanup:()=>void=()=>{};
- import('leaflet').then(L=>{if(disposed||!el.current)return;const map=L.map(el.current,{scrollWheelZoom:false}).setView([20.5937,78.9629],4);cleanup=()=>map.remove();L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors · <a href="https://www.geonames.org/">GeoNames</a> CC BY 4.0'}).addTo(map);const positions:Array<[number,number]>=[];
+ import('leaflet').then(L=>{if(disposed||!el.current)return;const map=L.map(el.current,{scrollWheelZoom:false}).setView([20.5937,78.9629],4);const resize=new ResizeObserver(()=>map.invalidateSize({pan:false}));
+ resize.observe(el.current);
+ cleanup=()=>{resize.disconnect();map.remove()};L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors · <a href="https://www.geonames.org/">GeoNames</a> CC BY 4.0'}).on('tileerror',()=>{if(!disposed)N('Map tiles could not load. Check your network connection.')}).addTo(map);const positions:Array<[number,number]>=[];
  for(const row of records){const source=mode==='locations'&&row.location?asObj(row.location):row;const lat=Number(source.latitude??source.lat);const lng=Number(source.longitude??source.lng);if((source.latitude??source.lat)==null||(source.longitude??source.lng)==null||!Number.isFinite(lat)||!Number.isFinite(lng)||!(-90<=lat&&lat<=90&&-180<=lng&&lng<=180))continue;positions.push([lat,lng]);const point=L.latLng(lat,lng);const icon=L.divIcon({className:'fs-map-pin',html:'<span aria-hidden="true"></span>',iconSize:[22,22],iconAnchor:[11,11]});const popup=document.createElement('div');
  const title=document.createElement('strong');
  title.textContent=String(row.name||source.name||'Recorded location');
@@ -569,25 +571,60 @@ function ActualMap({records,mode}:{records:R[];mode:'locations'|'clients'|'geofe
  });
  if(mode==='geofences'){const radius=Number(source.radius_m);if(Number.isFinite(radius)&&radius>0)L.circle(point,{radius,color:'#6558f5',fillOpacity:.08}).addTo(map);}}
  if(mode==='history'&&positions.length>1)L.polyline(positions,{color:'#6558f5',weight:4}).addTo(map);
- if(positions.length){if(positions.length===1)map.setView(positions[0],13);else map.fitBounds(L.latLngBounds(positions),{padding:[26,26]});}else N('No coordinates available in the backend response.');
+ if(positions.length){if(positions.length===1)map.setView(positions[0],mode==='locations'?17:13);else map.fitBounds(L.latLngBounds(positions),{padding:[26,26],maxZoom:18});}else if(mode!=='locations')N('No coordinates available in the backend response.');
  }).catch(e=>N(failure(e)));return()=>{disposed=true;cleanup()};},[records,mode]);return <div className="fs-map-frame"><div ref={el} className="fs-live-map" aria-label="Map of actual backend locations"/>{notice&&<p className="fs-map-note">{notice}</p>}</div>}
-function LocationSharing({onActivity}:{onActivity:()=>void}){
+function LocationSharing({onActivity,checkedIn,seconds}:{onActivity:()=>void;checkedIn:boolean|null;seconds:number}){
  const [sample,setSample]=useState<Position|null>(null);
- const [enabled,E]=useState(false),[interval,I]=useState(60),[onDuty,D]=useState(false),[message,M]=useState(''),[count,C]=useState(0);const timer=useRef<number|undefined>(undefined);const active=useRef(false);
- useEffect(()=>{request('/locations/settings').then(r=>{const d=asObj(r);I(Math.max(15,Number(d.location_interval_seconds||60)));D(Boolean(d.checked_in))}).catch(e=>M(failure(e)))},[]);
- async function ping(){
-   if(!active.current)return;
-   try{
-     const fix=await currentPosition();
-     if(!active.current)return;
-     await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy});
-     if(!active.current)return;
-     setSample(fix);C(c=>c+1);M('GPS sample accepted.');onActivity();
-   }catch(e){if(active.current)M(failure(e))}
- }
- useEffect(()=>{active.current=enabled;if(!enabled)return;void ping();timer.current=window.setInterval(()=>void ping(),Math.max(15,interval)*1000);return()=>{active.current=false;if(timer.current)window.clearInterval(timer.current)}},[enabled,interval]);
- useEffect(()=>()=>{active.current=false;if(timer.current)window.clearInterval(timer.current)},[]);
- return <div className="fs-sharing"><div><h3>Share my location while on duty</h3><p>Requires permission and an open attendance session. Samples are sent only while this page remains active; browsers do not guarantee background tracking.</p><span className="fs-small-note">Server interval: {interval} seconds · Submitted this session: {count}</span></div><div><button className={'fs-btn '+(enabled?'fs-secondary':'fs-primary')} disabled={!onDuty} onClick={()=>{setSample(null);E(!enabled)}}>{enabled?'Stop GPS sharing':'Start GPS sharing'}<Navigation size={17}/></button>{!onDuty&&<small>Check in before starting GPS sharing.</small>}</div>{enabled&&sample&&<Address position={sample}/>}{message&&<p className="fs-sharing-message" role="status">{message}</p>}</div>}
+ const [enabled,setEnabled]=useState(false);
+ const [message,setMessage]=useState('');
+ const [count,setCount]=useState(0);
+ const refresh=useRef(onActivity);
+ refresh.current=onActivity;
+ useEffect(()=>{
+   if(checkedIn===false){setEnabled(false);setSample(null);setMessage('')}
+   if(!checkedIn||!enabled)return;
+   let stopped=false;
+   let timer:number|undefined;
+   async function ping(){
+     setMessage('Getting your current GPS position…');
+     try{
+       const fix=await currentPosition();
+       if(stopped)return;
+       await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy});
+       if(stopped)return;
+       setSample(fix);
+       setCount(c=>c+1);
+       setMessage('GPS shared at '+new Date().toLocaleTimeString());
+       refresh.current();
+     }catch(error){
+       if(stopped)return;
+       setMessage(failure(error));
+       if(error instanceof ApiError&&error.status===409)refresh.current();
+       if(!(error instanceof ApiError)||[401,403].includes(error.status)){
+         setEnabled(false);
+         return;
+       }
+     }
+     // Measure from completion so latency cannot put two samples inside one interval.
+     if(!stopped)timer=window.setTimeout(ping,seconds*1000);
+   }
+   void ping();
+   return ()=>{stopped=true;window.clearTimeout(timer)};
+ },[enabled,checkedIn,seconds]);
+ return <div className="fs-sharing">
+   <div><h3>Share my location while on duty</h3>
+     <p>Check in, allow location access and keep Live Tracking open. Your manager and company admins can see your shared position.</p>
+     <span className="fs-small-note">Update interval: {seconds} seconds · Submitted this session: {count}</span>
+   </div>
+   <div><button className={'fs-btn '+(enabled?'fs-secondary':'fs-primary')} disabled={!checkedIn&&!enabled}
+     onClick={()=>{setSample(null);setMessage('');setEnabled(!enabled)}}>
+     {enabled?'Stop GPS sharing':'Start GPS sharing'}<Navigation size={17}/></button>
+     {checkedIn===false&&<Link className="fs-text-btn" to="/workspace/attendance">Check in to enable GPS sharing</Link>}
+   </div>
+   {enabled&&sample&&<Address position={sample}/>}
+   {message&&<p className="fs-sharing-message" role="status">{message}</p>}
+ </div>
+}
 function CustomerMap(){const [rows,R]=useState<R[]>([]),[error,E]=useState(''),[busy,B]=useState(true),[page,P]=useState(1),[last,L]=useState(1);
  useEffect(()=>{let cancelled=false;B(true);request('/clients/map?page='+page).then(v=>{if(cancelled)return;R(collection(v));L(pages(v).last)}).catch(e=>{if(!cancelled){R([]);L(1);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[page]);
  return <section className="fs-panel"><div className="fs-panel-head"><div><h2>Customer territory map</h2><p>Real customer coordinates from <code>GET /clients/map</code> — page {page} of {last}.</p></div></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading customer coordinates…</div>:<ActualMap mode="clients" records={rows}/>}<div className="fs-pagination"><button disabled={page===1} onClick={()=>P(p=>p-1)} aria-label="Previous customer map page"><ChevronLeft/></button><button disabled={page>=last} onClick={()=>P(p=>p+1)} aria-label="Next customer map page"><ChevronRight/></button></div></section>}
@@ -623,11 +660,50 @@ function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number
  const title=navItems.find(a=>a[0]===module)?.[1]||phrase(module);
  useEffect(()=>{S('');P(1);D(null);A(null)},[module]);
  useEffect(()=>{if(!read)return;let cancelled=false;B(true);E('');const path=defaultPath(module);const u=new URL(path,'https://fieldsphere.invalid');const scope=scopeFor(primary,user);if(scope)u.searchParams.set('scope',scope);if(teamAttendance&&attendanceUser)u.searchParams.set('user_id',attendanceUser);if(page>1)u.searchParams.set('page',String(page));if(module==='reports'||module==='shifts'||module==='sales'){u.searchParams.set('from',date);u.searchParams.set('to',date)}if(module==='targets'){u.searchParams.set('period',period);u.searchParams.set('date',date)}if(module==='beats')u.searchParams.set('work_date',date);if(module==='site-stays')u.searchParams.set('date',date);const full=u.pathname+u.search;request(full).then(r=>{if(!cancelled)V(r)}).catch(e=>{if(!cancelled){V(null);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[module,page,refreshId,date,period,read?.id,teamAttendance,attendanceUser]);
- const rows=collection(value);const selectedMap=module==='tracking'?'locations':module==='geofences'?'geofences':module==='clients'?'clients':null;const mapRows=module==='clients'?rows.filter(r=>r.latitude!==undefined||r.longitude!==undefined):rows;
+ const rows=useMemo(()=>collection(value),[value]);
+ const liveRows=useMemo(()=>module==='tracking'?rows.filter(row=>point(asObj(row.location))):[],[module,rows]);
  const p=pages(value);
- useEffect(()=>{if(module!=='tracking')return;let cancelled=false;let timer:number|undefined;request('/locations/settings').then(v=>{if(cancelled)return;const seconds=Math.max(15,Number(asObj(v).location_interval_seconds||60));timer=window.setInterval(()=>onRefresh(),seconds*1000)}).catch(()=>{if(!cancelled)timer=window.setInterval(()=>onRefresh(),60000)});return()=>{cancelled=true;if(timer)window.clearInterval(timer)}},[module]);
+ const [checkedIn,setCheckedIn]=useState<boolean|null>(null);
+ const [seconds,setSeconds]=useState(60);
+ const [settingsError,setSettingsError]=useState('');
+ const refreshTracking=useRef(onRefresh);
+ refreshTracking.current=onRefresh;
+ useEffect(()=>{
+   if(module!=='tracking'||!read)return;
+   const controller=new AbortController();
+   request('/locations/settings','GET',undefined,false,controller.signal).then(response=>{
+     if(controller.signal.aborted)return;
+     const settings=asObj(response);
+     setSeconds(Math.max(15,Number(settings.location_interval_seconds)||60));
+     setCheckedIn(Boolean(settings.checked_in));
+     setSettingsError('');
+   }).catch(error=>{
+     if(controller.signal.aborted)return;
+     setCheckedIn(null);
+     setSettingsError(failure(error));
+   });
+   return ()=>controller.abort();
+ },[module,read,refreshId]);
+ useEffect(()=>{
+   if(module!=='tracking'||!read)return;
+   const refresh=()=>refreshTracking.current();
+   const timer=window.setInterval(refresh,seconds*1000);
+   window.addEventListener('focus',refresh);
+   return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh)};
+ },[module,seconds,read]);
  return <><div className="fs-section-head"><div><span className="fs-eyebrow">LIVE / {role.toUpperCase()}</span><h1>{title}</h1><p>{moduleInfo[module]}</p></div><div className="fs-page-actions"><button className="fs-btn fs-secondary" onClick={onRefresh} disabled={busy}><RefreshCw size={17}/>Refresh</button>{accessible.filter(x=>x.method==='POST'&&!x.path.includes('{')).slice(0,module==='attendance'?2:1).map(op=><button className="fs-btn fs-primary" key={op.id} onClick={()=>{A(op);T(undefined)}}><Plus size={17}/>{op.label}</button>)}</div></div>
- {module==='tracking'&&allows(user,'/locations','POST')&&<LocationSharing onActivity={onRefresh}/>}
+ {module==='tracking'&&read&&<>
+   <ErrorBox error={settingsError}/>
+   {allows(user,'/locations','POST')&&<LocationSharing checkedIn={checkedIn} seconds={seconds} onActivity={onRefresh}/>}
+   <section className="fs-panel fs-on-shift">
+     <div className="fs-panel-head"><div><h2>{role==='employee'?'My live location':'On-shift map'}</h2>
+       <p role="status">{error?'Could not load live locations. Try Refresh.':busy&&!value?'Looking for GPS updates…':
+         liveRows.length?liveRows.length+' active on this page · Refreshes every '+seconds+' seconds':
+         'No recent GPS points on this page. Check-in alone does not start GPS sharing. Points expire after '+seconds*2+' seconds or at checkout.'}</p>
+     </div></div>
+     <ActualMap records={liveRows} mode="locations"/>
+   </section>
+ </>}
  {module==='targets'&&<label className="fs-date-filter">Period <select value={period} onChange={e=>{Period(e.target.value);P(1)}}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>}{(['reports','shifts','sales','targets','beats','site-stays'].includes(module))&&<label className="fs-date-filter">Date <input type="date" value={date} onChange={e=>{DateState(e.target.value);P(1)}}/></label>}
  {teamAttendance&&<label className="fs-field fs-attendance-user"><span>View attendance · punches always use your own account</span>
    <LookupInput f={{key:'user_id',type:'number',required:false}} path="/employees" value={attendanceUser}
@@ -637,7 +713,7 @@ function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number
  <div className="fs-panel fs-record-panel"><div className="fs-panel-head fs-list-head"><div><h2>{module==='tracking'?'Active location records':module==='company'?'Company information':title+' records'}</h2><p>Browse and manage your records.</p></div><label className="fs-search"><Search size={17}/><input value={search} onChange={e=>S(e.target.value)} placeholder="Search displayed records"/></label></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading from backend…</div>:!error?<DataTable value={value} search={search} module={module} onSelect={r=>{D(r);const op=accessible.find(o=>o.method==='GET'&&o.path===primary+'/{id}');if(op&&r.id!=null)request(op.path.replace('{id}',encodeURIComponent(String(r.id)))).then(v=>D(old=>old?.id===r.id?{id:r.id,...asObj(v)}:old)).catch(e=>E(failure(e)))}}/>:null}
  {!busy&&p.last>1&&<div className="fs-pagination"><span>Page {p.page} of {p.last} · {p.total} records</span><button disabled={page<=1} onClick={()=>P(page-1)} aria-label="Previous page"><ChevronLeft/></button><button disabled={page>=p.last} onClick={()=>P(page+1)} aria-label="Next page"><ChevronRight/></button></div>}</div>
  {module==='tracking'&&role!=='employee'&&<RouteHistory/>}{module==='clients'&&<CustomerMap/>}
- {selectedMap&&module!=='clients'&&role!=='employee'&&<div className="fs-panel"><div className="fs-panel-head"><h2>{selectedMap==='locations'?'On-shift map':selectedMap==='geofences'?'Coverage boundaries':'Customer locations'}</h2><p>Only points returned by Laravel are displayed.</p></div><ActualMap records={mapRows} mode={selectedMap}/></div>}
+ {module==='geofences'&&role!=='employee'&&<div className="fs-panel"><div className="fs-panel-head"><h2>Coverage boundaries</h2><p>Only points returned by Laravel are displayed.</p></div><ActualMap records={rows} mode="geofences"/></div>}
  {detail&&<div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)D(null)}}><section className="fs-drawer fs-record-drawer" role="dialog" aria-modal="true" aria-label="Record details"><header><h2>{render(detail.name??detail.title??'Record details')}</h2><IconButton onClick={()=>D(null)} label="Close details"><X size={18}/></IconButton></header><div className="fs-drawer-scroll">{module==='attendance'&&<AttendanceMap rows={[detail]}/>}<RecordDetails record={detail}/>{module==='tasks'&&allows(user,'/tasks','POST')&&String(detail.assigned_to)===String(user?.id)&&['pending','in_progress'].includes(String(detail.status))&&<TaskCompletion key={String(detail.id)} task={detail} onDone={()=>{D(null);onRefresh()}}/>}<div className="fs-selected-actions">{accessible.filter(op=>op.path.includes('{id}')).map(op=><button className="fs-btn fs-secondary" key={op.id} onClick={()=>{A(op);T(detail);D(null)}}>{op.label}<ArrowUpRight size={16}/></button>)}</div>{module==='clients'&&<ActualMap records={[detail]} mode="clients"/>}</div></section></div>}
  <div className="fs-panel fs-action-panel"><div className="fs-panel-head"><div><h2>Tools and actions</h2><p>Manage records and access additional tools for this module.</p></div></div><div className="fs-operation-grid">{accessible.filter(op=>op.id!=='GET /roles').map(op=><button type="button" key={op.id} onClick={()=>{A(op);T(undefined)}} className="fs-action-card"><strong>{op.label}</strong><small>{op.download?'Download file':op.method==='GET'?'View records':'Manage records'}</small><ArrowUpRight className="fs-action-arrow" size={17}/></button>)}</div>{!accessible.length&&<Empty text="No documented operations for this role."/>}</div>
  {selected&&module==='roles'&&<RoleDrawer key={selected.id} op={selected} entity={entity} onClose={()=>A(null)} onDone={onRefresh}/>}
