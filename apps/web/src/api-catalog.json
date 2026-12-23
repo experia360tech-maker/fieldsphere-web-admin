@@ -727,6 +727,11 @@
         "exampleShape": null
       },
       {
+        "key": "address",
+        "type": "textarea",
+        "required": false
+      },
+      {
         "key": "latitude",
         "type": "number",
         "required": true,
@@ -2883,6 +2888,11 @@
         "required": false
       },
       {
+        "key": "address",
+        "type": "textarea",
+        "required": false
+      },
+      {
         "key": "latitude",
         "type": "number",
         "required": false
@@ -2910,7 +2920,7 @@
       },
       {
         "key": "site_group",
-        "type": "json",
+        "type": "text",
         "required": false
       }
     ],

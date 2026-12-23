@@ -15,6 +15,6 @@ for(const path of ['apps/web/src/mock-db.json','apps/web/src/store.ts','apps/web
 const src=readdirSync('apps/web/src').filter(x=>/\.(tsx?|json)$/.test(x)).map(x=>readFileSync('apps/web/src/'+x,'utf8')).join('\n');
 assert.ok(!/Math\.random\s*\(|mock-db\.json|Simulate movement|Demo workspace/.test(src),'Frontend may not synthesize records');
 assert.ok(src.includes('locations/history')&&src.includes('locations/live')&&src.includes('attendance/check-in'));
-assert.ok(readFileSync('apps/web/.env.example','utf8').includes('recolor-camping-crisping.ngrok-free.dev'));
+assert.ok(readFileSync('apps/web/.env.example','utf8').includes('fieldsphere.onrender.com'));
 console.log(`PASS: ${catalog.length} API operations cataloged, no mock dataset or mock-record UI.`);
 console.log('NOTE: Source coverage only; authenticated backend testing and browser QA are separate.');

@@ -1,3 +1,7 @@
+import {Address} from './LocationLabel';
+import {AttendanceMap} from './AttendanceMap';
+import {LocationField} from './LocationField';
+import {currentPosition,lookup,locationText,lookupError,type Position} from './locationLookup';
 import teamPhoto from './field-team.png';
 import {RoutePreview} from './RoutePreview';
 import {FieldTour} from './FieldTour';
@@ -255,6 +259,21 @@ const hiddenField=(k:string)=>!(k in lookupPaths)||['category','leave_type'].inc
 function Place({position}:{position:Point}){
  const [name,setName]=useState('');
  const {lat,lng,address}=position;
+ const [detail,setDetail]=useState('');
+ const pending=useRef<AbortController>();
+ useEffect(()=>{
+   setDetail('');
+   return ()=>pending.current?.abort();
+ },[lat,lng,address]);
+ async function showAddress(){
+   const controller=new AbortController();
+   pending.current=controller;
+   setDetail('Finding address…');
+   try{
+     const response=await lookup('reverse',position,controller.signal);
+     if(!controller.signal.aborted)setDetail(locationText(response));
+   }catch(error){if(!controller.signal.aborted)setDetail(lookupError(error))}
+ }
  useEffect(()=>{
   let active=true;
   setName('');
@@ -262,7 +281,12 @@ function Place({position}:{position:Point}){
     .catch(()=>{if(active)setName('Location unavailable')});
   return ()=>{active=false};
  },[lat,lng,address]);
- return <span title="Approximate location · GeoNames CC BY 4.0">{name||'Finding location…'}</span>;
+ return <span className="fs-place-label">
+   <span title="Approximate location · GeoNames CC BY 4.0">{name||'Finding location…'}</span>
+   {detail?<small role="status">{detail}</small>:<button type="button" onClick={event=>{
+     event.stopPropagation();void showAddress();
+   }}>Show address</button>}
+ </span>;
 }
 function Cell({field,value}:{field:string;value:unknown}){if(value==null||value==='')return <span className="fs-muted">—</span>;if(field==='permissions'&&Array.isArray(value))return <PermissionSummary permissions={value}/>;if(field.endsWith('location_label')&&typeof value==='object')return <Place position={value as Point}/>;if(lookupPaths[field]&&field!=='category'&&field!=='leave_type'&&(typeof value==='number'||typeof value==='string'))return <ReferenceName field={field} value={value}/>;if(field.endsWith('_paise')&&typeof value==='number')return <>{(value/100).toLocaleString('en-IN',{style:'currency',currency:'INR'})}</>;if(typeof value==='boolean')return <>{value?'Yes':'No'}</>;if(typeof value==='string'&&(/^\d{4}-\d{2}-\d{2}T/.test(value)||/_at$/.test(field))&&!Number.isNaN(Date.parse(value)))return <>{new Date(value).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})}</>;if(['status','role','priority','payment_status','stage'].includes(field))return <span className="fs-record-status">{phrase(String(value))}</span>;if(Array.isArray(value))return value.length?<div className="fs-nested-list">{value.map((v,i)=><div key={i}><Cell field={field} value={v}/></div>)}</div>:<>None</>;if(typeof value==='object')return <div className="fs-nested-list">{Object.entries(displayRow(asObj(value))).filter(([k])=>!hiddenField(k)).map(([k,v])=><div key={k}><small>{phrase(k)}</small><Cell field={k} value={v}/></div>)}</div>;return <>{String(value)}</>}
 function RecordDetails({record}:{record:R}){return <div className="fs-detail-grid">{Object.entries(displayRow(record)).filter(([k])=>!hiddenField(k)).map(([k,v])=><div className="fs-detail-field" key={k}><span>{referenceLabel(k)}</span><div><Cell field={k} value={v}/></div></div>)}</div>}
@@ -299,8 +323,7 @@ function LookupInput({f,value,onChange,path}:{f:Field;value:string;onChange:(v:s
  if(!allows(user,path))return <input type={f.key.endsWith('_id')?'number':'text'} required={f.required} value={value} onChange={e=>onChange(e.target.value)}/>;
  const key=f.key==='leave_type'?'leave_type':f.key==='category'?'category':'id';const choices=items.filter(r=>r[key]!=null&&(f.key!=='manager_id'||['admin','manager'].includes(String(r.role))));if(path==='/employees'&&user&&key==='id'&&f.key!=='manager_id'&&!choices.some(r=>String(r.id)===String(user.id)))choices.push(user);return <><select value={value} required={f.required} onChange={e=>onChange(e.target.value)}><option value="">{busy?'Loading options…':'Select '+referenceLabel(f.key).toLowerCase()}</option>{value&&!choices.some(r=>String(r[key])===value)&&<option value={value}>Selected record (name unavailable)</option>}{choices.map(r=><option key={String(r[key])} value={String(r[key])}>{recordName(r)}</option>)}</select>{error&&<small role="status">Unable to load all choices. {error}</small>}</>}
 function ReferenceName({field,value}:{field:string;value:unknown}){const {items,busy,user}=useRecords(lookupPaths[field]);const r=items.find(r=>String(r.id)===String(value))||(lookupPaths[field]==='/employees'&&String(user?.id)===String(value)?user:null);return <>{r?recordName(r):busy?'Loading…':'Name unavailable'}</>}
-function CoordinatePicker({latitude,longitude,onChange}:{latitude:string;longitude:string;onChange:(lat:string,lng:string)=>void}){const el=useRef<HTMLDivElement>(null);const callback=useRef(onChange);callback.current=onChange;const mapRef=useRef<import('leaflet').Map|null>(null);const marker=useRef<import('leaflet').Marker|null>(null);const [ready,S]=useState(false);const [error,E]=useState('');useEffect(()=>{let alive=true;import('leaflet').then(L=>{if(!alive||!el.current)return;const m=L.map(el.current,{scrollWheelZoom:false}).setView([20.5937,78.9629],4);mapRef.current=m;L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors · <a href="https://www.geonames.org/">GeoNames</a> CC BY 4.0'}).addTo(m);m.on('click',e=>callback.current(String(e.latlng.lat.toFixed(6)),String(e.latlng.lng.toFixed(6))));S(true);}).catch(e=>E(failure(e)));return()=>{alive=false;mapRef.current?.remove();mapRef.current=null;marker.current=null}},[]);useEffect(()=>{const m=mapRef.current;if(!ready||!m)return;const lat=Number(latitude),lng=Number(longitude);if(!latitude.trim()||!longitude.trim()||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){marker.current?.remove();marker.current=null;return;}let alive=true;import('leaflet').then(L=>{if(!alive||mapRef.current!==m)return;const point:import('leaflet').LatLngExpression=[lat,lng];if(marker.current)marker.current.setLatLng(point);else marker.current=L.marker(point,{icon:L.divIcon({className:'fs-map-pin',html:'<span></span>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(m);m.setView(point,Math.max(m.getZoom(),15));});return()=>{alive=false}},[latitude,longitude,ready]);return <div className="fs-map-frame"><p>Choose a location on the map or enter coordinates.</p>
- {point({latitude,longitude})&&<Place position={point({latitude,longitude})!}/>}<div className="fs-live-map fs-coordinate-map" ref={el} aria-label="Choose location on map"/><ErrorBox error={error}/></div>}
+
 function FieldInput({f,value,onChange}:{f:Field;value:string;onChange:(v:string)=>void}){const opts=f.options || (f.key in enumFields?enumFields[f.key]:null);
  return <label className="fs-field"><span>{referenceLabel(f.key)} {f.required&&<i aria-label="required">*</i>}</span>{lookupPaths[f.key]&&f.type!=='array'&&f.type!=='json'?<LookupInput f={f} value={value} onChange={onChange} path={lookupPaths[f.key]}/>:f.type==='boolean'?<select value={value} onChange={e=>onChange(e.target.value)}><option value="">Not specified</option><option value="true">Yes</option><option value="false">No</option></select>:opts?<><input list={'opts-'+f.key} required={f.required} value={value} placeholder="Select or enter backend-supported value" onChange={e=>onChange(e.target.value)}/><datalist id={'opts-'+f.key}>{opts.map(k=><option value={k} key={k}/>)}</datalist></>:['array','json','textarea'].includes(f.type)?<textarea required={f.required} rows={f.type==='textarea'?3:5} value={value} onChange={e=>onChange(e.target.value)} placeholder={f.type==='array'?'Enter a JSON array, e.g. []':f.type==='json'?'Enter a JSON object':'Enter '+phrase(f.key).toLowerCase()}/>:<input type={f.type==='month'?'month':f.type==='number'?'number':f.type==='date'?'date':f.type==='datetime-local'?'datetime-local':f.type==='password'?'password':f.type==='email'?'email':'text'} step={f.type==='number'?'any':undefined} required={f.required} value={value} onChange={e=>onChange(e.target.value)} placeholder={'Enter '+phrase(f.key).toLowerCase()}/> }</label>}
 export function Registration(){
@@ -439,11 +462,29 @@ function RoleDrawer(props:{op:Operation;entity?:R;onClose:()=>void;onDone:()=>vo
  return <RoleEditor {...props} roles={roles} people={people}/>;
 }
 function OperationDrawer({op,entity,onClose,onDone}:{op:Operation;entity?:R;onClose:()=>void;onDone:()=>void}){const [query,Q]=useState<Record<string,string>>({}),[vars,V]=useState<Record<string,string>>({}),[body,B]=useState<Record<string,string>>({}),[files,F]=useState<Record<string,File>>({}),[result,R]=useState<unknown>(null),[err,E]=useState(''),[busy,U]=useState(false),[done,S]=useState(false),[fieldErrors,FE]=useState<Record<string,string[]>>({});
- const {user}=useAuth();const entryFields=fieldsFor(op);const isShift=op.id==='POST /attendance/shifts';
+ const [location,setLocation]=useState<Position|null>(null);
+ const [gpsBusy,setGpsBusy]=useState(false);
+ const {user}=useAuth();const entryFields=fieldsFor(op);
+ const hasLocation=entryFields.some(f=>f.key==='latitude');
+ const editable=op.module==='clients'||op.module==='geofences';
+ const auto=hasLocation&&!editable&&op.module!=='tasks';
+ const required=auto||entryFields.some(f=>f.key==='latitude'&&f.required)||Number(body.visit_radius_m)>0;
+ const visibleFields=entryFields.filter(f=>!hasLocation||!['latitude','longitude','accuracy_m'].includes(f.key));
+ const isShift=op.id==='POST /attendance/shifts';
+ const editingSite=op.id==='PATCH /locations/geofences/{id}';
+ const sites=useRecords(editingSite?'/locations/geofences':'');
+ const site=sites.items.find(r=>String(r.id)===vars.id);
+ useEffect(()=>{
+   if(!editingSite)return;
+   setGpsBusy(false);
+   setLocation(site?point(site):null);
+   B(site?Object.fromEntries(['name','address','radius_m','site_type','site_group'].map(k=>[k,String(site[k]??'')])):{});
+ },[editingSite,site,vars.id]);
  useEffect(()=>{Q(Object.fromEntries(op.query.map(f=>[f.key, f.type==='date'&&!['leads','audit-logs'].includes(op.module)?nowDate():f.key==='scope'&&scopeFor(op.path,user)?scopeFor(op.path,user):f.key==='timezone'?'Asia/Kolkata':f.key==='year'?String(new Date().getFullYear()):f.key==='period'?'daily':''])));V(Object.fromEntries(paramFields(op).map(k=>[k,entity?.id!=null?String(entity.id):''])));B({});F({});R(null);E('');S(false)},[op,entity]);
- async function execute(e:React.FormEvent){e.preventDefault();E('');FE({});S(false);R(null);U(true);try{if(isShift&&shiftTimes(body).error)throw Error(shiftTimes(body).error);if(op.method!=='GET'&&!window.confirm(`Confirm ${op.label}?`))return;
+ async function execute(e:React.FormEvent){e.preventDefault();E('');FE({});S(false);R(null);U(true);try{if(editingSite&&!site)throw Error('Select an existing site.');if(gpsBusy||required&&!location)throw Error(editable?'Choose a location first.':'Capture your current GPS location first.');
+ if(isShift&&shiftTimes(body).error)throw Error(shiftTimes(body).error);if(op.method!=='GET'&&!window.confirm(`Confirm ${op.label}?`))return;
  let path=op.path.replace(/\{([a-zA-Z_]+)\}/g,(_,key)=>{if(!vars[key])throw Error('A resource ID is required');return encodeURIComponent(vars[key])});const qs=new URLSearchParams();Object.entries(query).forEach(([k,v])=>{if(v.trim())qs.set(k,v)});if(qs.toString())path+='?'+qs.toString();
- let payload:R={};for(const f of entryFields){const v=body[f.key];if(v===undefined||v.trim()==='')continue;
+ let payload:R={};for(const f of visibleFields){const v=body[f.key];if(v===undefined||v.trim()==='')continue;
   if(f.type==='nullable'){
    if(v.trim()==='null')payload[f.key]=null;
    else if(/^\d+$/.test(v.trim())&&Number.isSafeInteger(Number(v)))payload[f.key]=Number(v);
@@ -453,6 +494,17 @@ function OperationDrawer({op,entity,onClose,onDone}:{op:Operation;entity?:R;onCl
   else if(f.type==='number'){const n=Number(v);if(!Number.isFinite(n))throw Error(`Invalid number for ${phrase(f.key)}.`);payload[f.key]=n;}
   else if(f.type==='boolean')payload[f.key]=v==='true';
   else payload[f.key]=v;
+ }
+ if(editingSite&&site?.address&&!body.address?.trim())payload.address=null;
+ if(hasLocation&&location){
+   let fix=location;
+   if(auto&&Date.now()-(fix.captured||0)>60000){
+     fix=await currentPosition();
+     setLocation(fix);
+   }
+   payload.latitude=fix.lat;
+   payload.longitude=fix.lng;
+   if(op.path==='/locations')payload.accuracy_m=fix.accuracy;
  }
  if(op.path==='/leads/{id}/follow-ups')payload.next_follow_up??=null;
  for(const key of ['permissions','expense_ids']){
@@ -464,16 +516,35 @@ function OperationDrawer({op,entity,onClose,onDone}:{op:Operation;entity?:R;onCl
  if(isDownload){const d=asObj(data);const blob=d.blob;if(!(blob instanceof Blob))throw Error('Download response unavailable');const filename=String(d.filename||`${op.module}-${new Date().toISOString().slice(0,10)}${path.includes('excel')?'.xml':path.includes('photos')||path.includes('photo')?'.jpg':'.csv'}`);downloadFile(blob,filename);S(true);}
  else {R(data);S(true);if(op.id==='PATCH /company')window.dispatchEvent(new Event('fieldsphere:company-updated'));if(op.method!=='GET')onDone();}
  }catch(e){E(failure(e));if(e instanceof ApiError){FE(e.fields);if(e.status===409&&op.module==='payroll')onDone()}}finally{U(false)}}
- async function useGps(){E('');try{const p=await new Promise<GeolocationPosition>((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('Geolocation unavailable'));return;}navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000});});B(v=>({...v,latitude:String(p.coords.latitude),longitude:String(p.coords.longitude),accuracy_m:String(p.coords.accuracy)}));}catch(e){E(failure(e));}}
  return <div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><section className="fs-drawer" role="dialog" aria-modal="true" aria-label={op.label}><header><div><span className="fs-eyebrow">WORKSPACE ACTION</span><h2>{op.label}</h2></div><IconButton label="Close form" onClick={onClose}><X/></IconButton></header><div className="fs-drawer-scroll"><div className="fs-info-note"><ShieldCheck size={18}/><span>Changes are sent to your real Laravel backend. No simulated response will be generated.</span></div><form onSubmit={execute} className="fs-operation-form">
- {paramFields(op).map(key=>{const path=op.path.split('/{')[0];const listPath=path==='/attendance/shifts'?'/attendance/shifts':path==='/attendance/corrections'?'/attendance/corrections':path;return <label className="fs-field" key={key}><span>Select {key==='user'?'employee':phrase(op.module)} *</span><LookupInput f={{key,type:'number',required:true}} path={listPath} value={vars[key]||''} onChange={v=>V(s=>({...s,[key]:v}))}/></label>})}
+ {editingSite?<label className="fs-field"><span>Select site *</span>
+   <select value={vars.id||''} required disabled={sites.busy} onChange={e=>V({id:e.target.value})}>
+     <option value="">{sites.busy?'Loading sites…':'Choose site'}</option>
+     {sites.items.map(r=><option key={String(r.id)} value={String(r.id)}>{recordName(r)}</option>)}
+   </select><ErrorBox error={sites.error}/>
+ </label>:paramFields(op).map(key=>{const path=op.path.split('/{')[0];const listPath=path==='/attendance/shifts'?'/attendance/shifts':path==='/attendance/corrections'?'/attendance/corrections':path;return <label className="fs-field" key={key}><span>Select {key==='user'?'employee':phrase(op.module)} *</span><LookupInput f={{key,type:'number',required:true}} path={listPath} value={vars[key]||''} onChange={v=>V(s=>({...s,[key]:v}))}/></label>})}
  {op.query.map(f=><FieldInput key={'q'+f.key} f={f} value={query[f.key]||''} onChange={v=>Q(s=>({...s,[f.key]:v}))}/>)}
- {entryFields.map(f=><div key={f.key}>{isShift&&['start','end','full_minutes','half_minutes'].includes(f.key)?
+ {visibleFields.filter(f=>!hasLocation||f.key!=='address').map(f=><div key={f.key}>{isShift&&['start','end','full_minutes','half_minutes'].includes(f.key)?
  <ShiftField field={f.key} values={body} update={v=>B(s=>({...s,[f.key]:v}))}/>:
  <FieldInput f={f} value={body[f.key]||''} onChange={v=>B(s=>({...s,[f.key]:v}))}/>}{fieldErrors[f.key]?.map(msg=><small role="alert" className="fs-field-error" key={msg}>{msg}</small>)}</div>)}
  {op.files.map(k=><label className="fs-field" key={k}><span>Attach {phrase(k)}</span><input type="file" accept={k==='photo'||k==='proof'?'image/png,image/jpeg':undefined} onChange={e=>{const f=e.target.files?.[0];F(o=>{const next={...o};if(f)next[k]=f;else delete next[k];return next})}}/></label>)}
- {(entryFields.some(f=>f.key==='latitude')||entryFields.some(f=>f.key==='longitude'))&&<button type="button" className="fs-btn fs-secondary" onClick={useGps}><LocateFixed size={17}/> Use current GPS</button>}
- {entryFields.some(f=>f.key==='latitude')&&entryFields.some(f=>f.key==='longitude')&&<CoordinatePicker latitude={body.latitude||''} longitude={body.longitude||''} onChange={(latitude,longitude)=>B(v=>({...v,latitude,longitude}))}/>}<ErrorBox error={err}/><div className="fs-form-bottom"><button disabled={busy} className="fs-btn fs-primary" type="submit">{busy?'Contacting backend…':op.download?'Download file':op.method==='GET'?'Load records':'Save changes'}<ArrowRight size={17}/></button></div></form>
+ {hasLocation&&(!editingSite||site)&&<LocationField key={editingSite?vars.id:op.id} punch={op.path==='/attendance/check-out'?'Check-out':op.path==='/attendance/check-in'?'Check-in':undefined} editable={editable} auto={auto} value={location}
+   radius={Number(body.radius_m||body.visit_radius_m||0)}
+   onChange={next=>{
+     setLocation(next);
+     if(editable&&next)B(previous=>{
+       // Preserve an address typed while a reverse lookup was in flight.
+       if(editingSite&&previous.address)return previous;
+       if(previous.address&&previous.address!==location?.address)return previous;
+       if(next.source==='geoapify'&&Number(next.distance)>150)return previous;
+       return {...previous,address:next.address};
+     });
+   }} onBusy={setGpsBusy}/>}
+ {hasLocation&&visibleFields.filter(f=>f.key==='address').map(f=><div key={f.key}>
+   <FieldInput f={f} value={body.address||''} onChange={address=>B(prev=>({...prev,address}))}/>
+   {fieldErrors.address?.map(msg=><small role="alert" key={msg}>{msg}</small>)}
+ </div>)}
+ <ErrorBox error={err}/><div className="fs-form-bottom"><button disabled={busy||gpsBusy||(editingSite&&!site)||(required&&!location)} className="fs-btn fs-primary" type="submit">{busy?'Contacting backend…':op.download?'Download file':op.method==='GET'?'Load records':'Save changes'}<ArrowRight size={17}/></button></div></form>
  {done&&<div className="fs-success"><Check size={17}/>{op.download?'File downloaded':op.method==='GET'?'Response loaded from Laravel':'Action completed by Laravel'}</div>}
  {done&&!op.download&&<div className="fs-operation-response"><h3>Result</h3>{op.id==='GET /roles'&&<RecordDetails record={{modules:asObj(result).modules}}/>}<DataTable value={result}/></div>}
  </div></section></div>}
@@ -487,19 +558,36 @@ function ActualMap({records,mode}:{records:R[];mode:'locations'|'clients'|'geofe
  locality.textContent='Finding location…';
  popup.append(title,locality);
  L.marker(point,{icon}).addTo(map).bindPopup(popup).on('popupopen',()=>{
-  placeName({lat,lng,address:String(source.address||source.location_name||row.address||'')})
-   .then(name=>{locality.textContent=name}).catch(()=>{locality.textContent='Location unavailable'});
+  const address=String(source.address||source.location_name||row.address||'');
+  if(address&&mode!=='locations'&&mode!=='history'){locality.textContent=address===title.textContent?'':address;return}
+  if(locality.dataset.loaded)return;
+  locality.dataset.loaded='true';
+  lookup('reverse',{lat,lng,address}).then(result=>{
+    locality.textContent=locationText(result);
+  }).catch(()=>placeName({lat,lng,address}).then(name=>{locality.textContent=name})
+    .catch(()=>{locality.textContent='Location unavailable'}));
  });
  if(mode==='geofences'){const radius=Number(source.radius_m);if(Number.isFinite(radius)&&radius>0)L.circle(point,{radius,color:'#6558f5',fillOpacity:.08}).addTo(map);}}
  if(mode==='history'&&positions.length>1)L.polyline(positions,{color:'#6558f5',weight:4}).addTo(map);
  if(positions.length){if(positions.length===1)map.setView(positions[0],13);else map.fitBounds(L.latLngBounds(positions),{padding:[26,26]});}else N('No coordinates available in the backend response.');
  }).catch(e=>N(failure(e)));return()=>{disposed=true;cleanup()};},[records,mode]);return <div className="fs-map-frame"><div ref={el} className="fs-live-map" aria-label="Map of actual backend locations"/>{notice&&<p className="fs-map-note">{notice}</p>}</div>}
-function LocationSharing({onActivity}:{onActivity:()=>void}){const [enabled,E]=useState(false),[interval,I]=useState(60),[onDuty,D]=useState(false),[message,M]=useState(''),[count,C]=useState(0);const timer=useRef<number|undefined>(undefined);const active=useRef(false);
+function LocationSharing({onActivity}:{onActivity:()=>void}){
+ const [sample,setSample]=useState<Position|null>(null);
+ const [enabled,E]=useState(false),[interval,I]=useState(60),[onDuty,D]=useState(false),[message,M]=useState(''),[count,C]=useState(0);const timer=useRef<number|undefined>(undefined);const active=useRef(false);
  useEffect(()=>{request('/locations/settings').then(r=>{const d=asObj(r);I(Math.max(15,Number(d.location_interval_seconds||60)));D(Boolean(d.checked_in))}).catch(e=>M(failure(e)))},[]);
- async function ping(){if(!active.current)return;try{const p=await new Promise<GeolocationPosition>((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('Geolocation unavailable'));return;}navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000});});if(!active.current)return;await request('/locations','POST',{latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy_m:p.coords.accuracy});C(c=>c+1);M('GPS sample accepted by Laravel.');onActivity();}catch(e){M(failure(e))}}
+ async function ping(){
+   if(!active.current)return;
+   try{
+     const fix=await currentPosition();
+     if(!active.current)return;
+     await request('/locations','POST',{latitude:fix.lat,longitude:fix.lng,accuracy_m:fix.accuracy});
+     if(!active.current)return;
+     setSample(fix);C(c=>c+1);M('GPS sample accepted.');onActivity();
+   }catch(e){if(active.current)M(failure(e))}
+ }
  useEffect(()=>{active.current=enabled;if(!enabled)return;void ping();timer.current=window.setInterval(()=>void ping(),Math.max(15,interval)*1000);return()=>{active.current=false;if(timer.current)window.clearInterval(timer.current)}},[enabled,interval]);
  useEffect(()=>()=>{active.current=false;if(timer.current)window.clearInterval(timer.current)},[]);
- return <div className="fs-sharing"><div><h3>Share my location while on duty</h3><p>Requires permission and an open attendance session. Samples are sent only while this page remains active; browsers do not guarantee background tracking.</p><span className="fs-small-note">Server interval: {interval} seconds · Submitted this session: {count}</span></div><div><button className={'fs-btn '+(enabled?'fs-secondary':'fs-primary')} disabled={!onDuty} onClick={()=>E(!enabled)}>{enabled?'Stop GPS sharing':'Start GPS sharing'}<Navigation size={17}/></button>{!onDuty&&<small>Check in before starting GPS sharing.</small>}</div>{message&&<p className="fs-sharing-message" role="status">{message}</p>}</div>}
+ return <div className="fs-sharing"><div><h3>Share my location while on duty</h3><p>Requires permission and an open attendance session. Samples are sent only while this page remains active; browsers do not guarantee background tracking.</p><span className="fs-small-note">Server interval: {interval} seconds · Submitted this session: {count}</span></div><div><button className={'fs-btn '+(enabled?'fs-secondary':'fs-primary')} disabled={!onDuty} onClick={()=>{setSample(null);E(!enabled)}}>{enabled?'Stop GPS sharing':'Start GPS sharing'}<Navigation size={17}/></button>{!onDuty&&<small>Check in before starting GPS sharing.</small>}</div>{enabled&&sample&&<Address position={sample}/>}{message&&<p className="fs-sharing-message" role="status">{message}</p>}</div>}
 function CustomerMap(){const [rows,R]=useState<R[]>([]),[error,E]=useState(''),[busy,B]=useState(true),[page,P]=useState(1),[last,L]=useState(1);
  useEffect(()=>{let cancelled=false;B(true);request('/clients/map?page='+page).then(v=>{if(cancelled)return;R(collection(v));L(pages(v).last)}).catch(e=>{if(!cancelled){R([]);L(1);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[page]);
  return <section className="fs-panel"><div className="fs-panel-head"><div><h2>Customer territory map</h2><p>Real customer coordinates from <code>GET /clients/map</code> — page {page} of {last}.</p></div></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading customer coordinates…</div>:<ActualMap mode="clients" records={rows}/>}<div className="fs-pagination"><button disabled={page===1} onClick={()=>P(p=>p-1)} aria-label="Previous customer map page"><ChevronLeft/></button><button disabled={page>=last} onClick={()=>P(p=>p+1)} aria-label="Next customer map page"><ChevronRight/></button></div></section>}
@@ -509,6 +597,8 @@ function RouteHistory(){const [date,D]=useState(nowDate()),[userId,U]=useState('
  return <section className="fs-panel"><div className="fs-panel-head"><div><h2>GPS route history and playback</h2><p>Route samples and daily distance come from <code>GET /locations/history</code>.</p></div></div><form className="fs-history-form" onSubmit={load}><label>Day<input type="date" value={date} required onChange={e=>D(e.target.value)}/></label><label>User ID (leave blank for yourself)<input type="number" min="1" value={userId} onChange={e=>U(e.target.value)}/></label><button className="fs-btn fs-primary" disabled={busy}>{busy?'Loading…':'Load route'}<ArrowRight size={17}/></button></form><ErrorBox error={err}/>{data!=null&&<><div className="fs-route-stats"><span>Recorded distance: <strong>{(Number(asObj(data).distance_m||0)/1000).toFixed(2)} km</strong></span><span>GPS samples: <strong>{history.length}</strong></span>{history.length>1&&<button className="fs-btn fs-secondary" onClick={()=>{if(!play)S(1);P(!play)}}>{play?'Pause playback':'Play route'} <Navigation size={17}/></button>}</div><ActualMap mode="history" records={visible}/><DataTable value={asObj(data).timeline}/></>}</section>}
 const defaultPath=(mod:string):string=>{const p=modulePrimary[mod]||'/dashboard';const qs=new URLSearchParams();if(mod==='targets'){qs.set('period','daily');qs.set('date',nowDate())}if(mod==='shifts'||mod==='reports'||mod==='sales'){qs.set('from',nowDate());qs.set('to',nowDate())}if(mod==='tracking'||mod==='attendance'||mod==='tasks'||mod==='clients')qs.set('page','1');return p+(qs.size?'?'+qs:'');};
 function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number;onRefresh:()=>void}){const {user}=useAuth();const role=roleOf(user);const [value,V]=useState<unknown>(null),[busy,B]=useState(false),[error,E]=useState(''),[search,S]=useState(''),[selected,A]=useState<Operation|null>(null),[entity,T]=useState<R|undefined>(undefined),[page,P]=useState(1),[detail,D]=useState<R|null>(null),[date,DateState]=useState(nowDate()),[period,Period]=useState('daily');const accessible=operations.filter(op=>op.module===module && canUse(user,op));const primary=modulePrimary[module];const read=accessible.find(op=>op.method==='GET'&&op.path===primary);
+ const [attendanceUser,setAttendanceUser]=useState('');
+ const teamAttendance=module==='attendance'&&['admin','manager'].includes(role)&&allows(user,'/employees');
  const alertSearch=useLocation().search;
  useEffect(()=>{
   const params=new URLSearchParams(alertSearch);
@@ -532,18 +622,23 @@ function ModulePage({module,refreshId,onRefresh}:{module:string;refreshId:number
  },[alertSearch,module,primary,read]);
  const title=navItems.find(a=>a[0]===module)?.[1]||phrase(module);
  useEffect(()=>{S('');P(1);D(null);A(null)},[module]);
- useEffect(()=>{if(!read)return;let cancelled=false;B(true);E('');const path=defaultPath(module);const u=new URL(path,'https://fieldsphere.invalid');const scope=scopeFor(primary,user);if(scope)u.searchParams.set('scope',scope);if(page>1)u.searchParams.set('page',String(page));if(module==='reports'||module==='shifts'||module==='sales'){u.searchParams.set('from',date);u.searchParams.set('to',date)}if(module==='targets'){u.searchParams.set('period',period);u.searchParams.set('date',date)}if(module==='beats')u.searchParams.set('work_date',date);if(module==='site-stays')u.searchParams.set('date',date);const full=u.pathname+u.search;request(full).then(r=>{if(!cancelled)V(r)}).catch(e=>{if(!cancelled){V(null);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[module,page,refreshId,date,period,read?.id]);
+ useEffect(()=>{if(!read)return;let cancelled=false;B(true);E('');const path=defaultPath(module);const u=new URL(path,'https://fieldsphere.invalid');const scope=scopeFor(primary,user);if(scope)u.searchParams.set('scope',scope);if(teamAttendance&&attendanceUser)u.searchParams.set('user_id',attendanceUser);if(page>1)u.searchParams.set('page',String(page));if(module==='reports'||module==='shifts'||module==='sales'){u.searchParams.set('from',date);u.searchParams.set('to',date)}if(module==='targets'){u.searchParams.set('period',period);u.searchParams.set('date',date)}if(module==='beats')u.searchParams.set('work_date',date);if(module==='site-stays')u.searchParams.set('date',date);const full=u.pathname+u.search;request(full).then(r=>{if(!cancelled)V(r)}).catch(e=>{if(!cancelled){V(null);E(failure(e))}}).finally(()=>{if(!cancelled)B(false)});return()=>{cancelled=true}},[module,page,refreshId,date,period,read?.id,teamAttendance,attendanceUser]);
  const rows=collection(value);const selectedMap=module==='tracking'?'locations':module==='geofences'?'geofences':module==='clients'?'clients':null;const mapRows=module==='clients'?rows.filter(r=>r.latitude!==undefined||r.longitude!==undefined):rows;
  const p=pages(value);
  useEffect(()=>{if(module!=='tracking')return;let cancelled=false;let timer:number|undefined;request('/locations/settings').then(v=>{if(cancelled)return;const seconds=Math.max(15,Number(asObj(v).location_interval_seconds||60));timer=window.setInterval(()=>onRefresh(),seconds*1000)}).catch(()=>{if(!cancelled)timer=window.setInterval(()=>onRefresh(),60000)});return()=>{cancelled=true;if(timer)window.clearInterval(timer)}},[module]);
- return <><div className="fs-section-head"><div><span className="fs-eyebrow">LIVE / {role.toUpperCase()}</span><h1>{title}</h1><p>{moduleInfo[module]}</p></div><div className="fs-page-actions"><button className="fs-btn fs-secondary" onClick={onRefresh} disabled={busy}><RefreshCw size={17}/>Refresh</button>{accessible.filter(x=>x.method==='POST'&&!x.path.includes('{')).slice(0,1).map(op=><button className="fs-btn fs-primary" key={op.id} onClick={()=>{A(op);T(undefined)}}><Plus size={17}/>{op.label}</button>)}</div></div>
+ return <><div className="fs-section-head"><div><span className="fs-eyebrow">LIVE / {role.toUpperCase()}</span><h1>{title}</h1><p>{moduleInfo[module]}</p></div><div className="fs-page-actions"><button className="fs-btn fs-secondary" onClick={onRefresh} disabled={busy}><RefreshCw size={17}/>Refresh</button>{accessible.filter(x=>x.method==='POST'&&!x.path.includes('{')).slice(0,module==='attendance'?2:1).map(op=><button className="fs-btn fs-primary" key={op.id} onClick={()=>{A(op);T(undefined)}}><Plus size={17}/>{op.label}</button>)}</div></div>
  {module==='tracking'&&allows(user,'/locations','POST')&&<LocationSharing onActivity={onRefresh}/>}
  {module==='targets'&&<label className="fs-date-filter">Period <select value={period} onChange={e=>{Period(e.target.value);P(1)}}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>}{(['reports','shifts','sales','targets','beats','site-stays'].includes(module))&&<label className="fs-date-filter">Date <input type="date" value={date} onChange={e=>{DateState(e.target.value);P(1)}}/></label>}
+ {teamAttendance&&<label className="fs-field fs-attendance-user"><span>View attendance · punches always use your own account</span>
+   <LookupInput f={{key:'user_id',type:'number',required:false}} path="/employees" value={attendanceUser}
+     onChange={id=>{setAttendanceUser(id);P(1);S('');V(null);D(null)}}/>
+ </label>}
+ {module==='attendance'&&!busy&&!error&&<AttendanceMap rows={rows}/>}
  <div className="fs-panel fs-record-panel"><div className="fs-panel-head fs-list-head"><div><h2>{module==='tracking'?'Active location records':module==='company'?'Company information':title+' records'}</h2><p>Browse and manage your records.</p></div><label className="fs-search"><Search size={17}/><input value={search} onChange={e=>S(e.target.value)} placeholder="Search displayed records"/></label></div><ErrorBox error={error}/>{busy?<div className="fs-loading">Loading from backend…</div>:!error?<DataTable value={value} search={search} module={module} onSelect={r=>{D(r);const op=accessible.find(o=>o.method==='GET'&&o.path===primary+'/{id}');if(op&&r.id!=null)request(op.path.replace('{id}',encodeURIComponent(String(r.id)))).then(v=>D(old=>old?.id===r.id?{id:r.id,...asObj(v)}:old)).catch(e=>E(failure(e)))}}/>:null}
  {!busy&&p.last>1&&<div className="fs-pagination"><span>Page {p.page} of {p.last} · {p.total} records</span><button disabled={page<=1} onClick={()=>P(page-1)} aria-label="Previous page"><ChevronLeft/></button><button disabled={page>=p.last} onClick={()=>P(page+1)} aria-label="Next page"><ChevronRight/></button></div>}</div>
  {module==='tracking'&&role!=='employee'&&<RouteHistory/>}{module==='clients'&&<CustomerMap/>}
  {selectedMap&&module!=='clients'&&role!=='employee'&&<div className="fs-panel"><div className="fs-panel-head"><h2>{selectedMap==='locations'?'On-shift map':selectedMap==='geofences'?'Coverage boundaries':'Customer locations'}</h2><p>Only points returned by Laravel are displayed.</p></div><ActualMap records={mapRows} mode={selectedMap}/></div>}
- {detail&&<div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)D(null)}}><section className="fs-drawer fs-record-drawer" role="dialog" aria-modal="true" aria-label="Record details"><header><h2>{render(detail.name??detail.title??'Record details')}</h2><IconButton onClick={()=>D(null)} label="Close details"><X size={18}/></IconButton></header><div className="fs-drawer-scroll"><RecordDetails record={detail}/>{module==='tasks'&&allows(user,'/tasks','POST')&&String(detail.assigned_to)===String(user?.id)&&['pending','in_progress'].includes(String(detail.status))&&<TaskCompletion key={String(detail.id)} task={detail} onDone={()=>{D(null);onRefresh()}}/>}<div className="fs-selected-actions">{accessible.filter(op=>op.path.includes('{id}')).map(op=><button className="fs-btn fs-secondary" key={op.id} onClick={()=>{A(op);T(detail);D(null)}}>{op.label}<ArrowUpRight size={16}/></button>)}</div>{module==='clients'&&<ActualMap records={[detail]} mode="clients"/>}</div></section></div>}
+ {detail&&<div className="fs-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)D(null)}}><section className="fs-drawer fs-record-drawer" role="dialog" aria-modal="true" aria-label="Record details"><header><h2>{render(detail.name??detail.title??'Record details')}</h2><IconButton onClick={()=>D(null)} label="Close details"><X size={18}/></IconButton></header><div className="fs-drawer-scroll">{module==='attendance'&&<AttendanceMap rows={[detail]}/>}<RecordDetails record={detail}/>{module==='tasks'&&allows(user,'/tasks','POST')&&String(detail.assigned_to)===String(user?.id)&&['pending','in_progress'].includes(String(detail.status))&&<TaskCompletion key={String(detail.id)} task={detail} onDone={()=>{D(null);onRefresh()}}/>}<div className="fs-selected-actions">{accessible.filter(op=>op.path.includes('{id}')).map(op=><button className="fs-btn fs-secondary" key={op.id} onClick={()=>{A(op);T(detail);D(null)}}>{op.label}<ArrowUpRight size={16}/></button>)}</div>{module==='clients'&&<ActualMap records={[detail]} mode="clients"/>}</div></section></div>}
  <div className="fs-panel fs-action-panel"><div className="fs-panel-head"><div><h2>Tools and actions</h2><p>Manage records and access additional tools for this module.</p></div></div><div className="fs-operation-grid">{accessible.filter(op=>op.id!=='GET /roles').map(op=><button type="button" key={op.id} onClick={()=>{A(op);T(undefined)}} className="fs-action-card"><strong>{op.label}</strong><small>{op.download?'Download file':op.method==='GET'?'View records':'Manage records'}</small><ArrowUpRight className="fs-action-arrow" size={17}/></button>)}</div>{!accessible.length&&<Empty text="No documented operations for this role."/>}</div>
  {selected&&module==='roles'&&<RoleDrawer key={selected.id} op={selected} entity={entity} onClose={()=>A(null)} onDone={onRefresh}/>}
  {selected?.id==='POST /employees'&&<AddEmployeeDrawer op={selected} onClose={()=>A(null)} onDone={onRefresh}/>}

@@ -1,5 +1,5 @@
 /** Backend-only client: no fixture, cache, or mock data fallback. */
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://recolor-camping-crisping.ngrok-free.dev').replace(/\/+$/, '');
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://fieldsphere.onrender.com').replace(/\/+$/, '');
 export const API_BASE = BASE_URL.endsWith('/api/v1') ? BASE_URL : BASE_URL + '/api/v1';
 const TOKEN_KEY = 'fieldsphere.session';
 export type ApiObject = Record<string, unknown>;
@@ -26,7 +26,7 @@ export async function request(path:string,method='GET',body?:unknown,download=fa
   else if(body!==undefined){headers['Content-Type']='application/json';payload=JSON.stringify(body);}
   let response:Response;
   try{response=await fetch(API_BASE+path,{method,headers,body:payload,cache:'no-store',signal,credentials:'omit'});}
-  catch(e){if(e instanceof DOMException&&e.name==='AbortError')throw e;throw new ApiError(0,'Cannot reach the Laravel backend. Check the ngrok tunnel and browser CORS access.');}
+  catch(e){if(e instanceof DOMException&&e.name==='AbortError')throw e;throw new ApiError(0,'Cannot reach the Laravel backend. Check the API URL and browser CORS access.');}
   if(response.status===403&&token&&path!=='/me/permissions')window.dispatchEvent(new Event('fieldsphere:refresh-access'));
   if(response.status===401&&token){setToken('');window.dispatchEvent(new Event('fieldsphere:expired'));}
   if(!response.ok){

@@ -15,7 +15,7 @@
     "deploy": "npm run build && gh-pages -d apps/web/dist",
     "test:contracts": "node scripts/test-contracts.mjs",
     "test:live": "node scripts/test-live.mjs",
-    "test": "npm run audit:integration && npm run test:contracts"
+    "test": "npm run audit:integration && npm run test:contracts && node scripts/test-location-lookup.mjs"
   },
   "devDependencies": {
     "gh-pages": "^6.3.0"

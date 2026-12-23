@@ -18,11 +18,11 @@ jobs:
           node-version: '22'
       - run: npm install --include=dev
         env:
-          VITE_API_BASE_URL: https://recolor-camping-crisping.ngrok-free.dev
+          VITE_API_BASE_URL: https://fieldsphere.onrender.com
       - run: npm run audit:integration
       - run: npm run build
         env:
-          VITE_API_BASE_URL: https://recolor-camping-crisping.ngrok-free.dev
+          VITE_API_BASE_URL: https://fieldsphere.onrender.com
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

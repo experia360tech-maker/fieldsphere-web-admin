@@ -1,5 +1,5 @@
 // Read-only authenticated smoke test. Never creates or modifies business records.
-const root=(process.env.API_BASE_URL||'https://recolor-camping-crisping.ngrok-free.dev').replace(/\/+$/,'');
+const root=(process.env.API_BASE_URL||'https://fieldsphere.onrender.com').replace(/\/+$/,'');
 const base=root.endsWith('/api/v1')?root:root+'/api/v1';
 async function call(path,token,method='GET',body){const r=await fetch(base+path,{method,headers:{Accept:'application/json','ngrok-skip-browser-warning':'true',...(token?{Authorization:`Bearer ${token}`}:{}) ,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(`${method} ${path}: HTTP ${r.status}`);return r.status===204?null:r.json();}
 let failures=0,passed=0;
