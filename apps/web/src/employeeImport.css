@@ -1,0 +1,12 @@
+.fs-drawer.employee-import {width:min(680px,100%)}
+.employee-import .fs-drawer-scroll {font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.employee-import p,.employee-import h3,.employee-import .fs-field {margin:16px 0}
+.employee-import h3 {font-weight:700}
+.employee-import input[type=file] {min-width:0;max-width:100%;padding:14px;background:#f7f6ff;border:1px dashed #b4a6e8;border-radius:12px}
+.employee-import input::file-selector-button {background:#ece7ff;color:#5631bb;font-weight:600;border:0;border-radius:8px;padding:9px;cursor:pointer}
+.employee-import .fs-table-scroll {max-height:42vh;margin-bottom:18px}
+.employee-import .fs-table td {white-space:normal;vertical-align:top}
+.employee-import .fs-table td:nth-child(2) {min-width:165px}
+.employee-import small {display:block;font-size:12px}
+.employee-import .import-invalid td {background:#fff3f2}
+.employee-import .import-issue {color:#9d2333;margin-top:6px}

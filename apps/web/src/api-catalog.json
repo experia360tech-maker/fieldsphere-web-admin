@@ -40,7 +40,7 @@
       {
         "key": "employee_code",
         "type": "text",
-        "required": true,
+        "required": false,
         "exampleShape": null
       },
       {
@@ -85,7 +85,7 @@
       {
         "key": "employees",
         "type": "array",
-        "required": false,
+        "required": true,
         "exampleShape": []
       }
     ],

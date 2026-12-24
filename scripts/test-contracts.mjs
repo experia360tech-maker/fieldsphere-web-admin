@@ -34,3 +34,8 @@ for(const [id,key] of [['PUT /employees/{user}/custom-role','custom_role_id'],['
 console.log('PASS: 39 additional API contracts and selected field and access checks.');
 import './test-access.mjs';
 import './test-push.mjs';
+
+const employeeFields=catalog.get('POST /employees').fields;
+assert.equal(employeeFields.find(f=>f.key==='employee_code')?.required,false);
+assert.equal(employeeFields.find(f=>f.key==='password')?.required,true);
+assert.equal(catalog.get('POST /employees/import').fields.find(f=>f.key==='employees')?.required,true);

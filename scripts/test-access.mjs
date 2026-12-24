@@ -8,14 +8,19 @@ const {groups,visible,available,allows,grantsFor,scopeFor} = await import('data:
 const ops = JSON.parse(readFileSync('apps/web/src/api-catalog.json','utf8'));
 const ids = groups.flatMap(group=>group.ids);
 const menu = user=>ids.filter(id=>visible(id,user,ops));
-assert.equal(new Set(ids).size,33);
-for(const [role,count] of Object.entries({admin:33,manager:26,employee:22})){
+assert.equal(new Set(ids).size,29);
+for(const [role,count] of Object.entries({admin:29,manager:21,employee:18})){
   const user={role,grants:grantsFor(role,{role,custom_role:null})};
   const links=menu(user);
   assert.equal(links.includes('devices'),false);
   assert.equal(visible('devices',user,ops),false);
   assert.equal(links.length,count,role);
-  assert.equal(links.includes('inventory'),role!=='employee');
+  for(const hidden of ['products','categories','inventory','orders','sales'])assert(!links.includes(hidden));
+  assert.equal(links.includes('support'),role==='admin');
+  assert.equal(links.includes('people'),role!=='employee');
+  for(const id of ['POST /employees','POST /employees/import']){
+    assert.equal(available(user,ops.find(op=>op.id===id)),role==='admin');
+  }
   for(const id of ['roles','audit-logs'])assert.equal(links.includes(id),role==='admin');
   for(const path of ['/tasks','/expenses','/visits','/leaves'])assert.equal(scopeFor(path,user),role==='employee'?'mine':'team');
   assert.equal(scopeFor('/targets',user),'');

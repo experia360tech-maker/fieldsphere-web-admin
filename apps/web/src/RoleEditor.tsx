@@ -6,7 +6,7 @@ const labels:Record<string,string>={
   directory:'Employees, teams & company', attendance:'Attendance & shifts', locations:'Live tracking & sites',
   tasks:'Tasks', leaves:'Leave', expenses:'Expenses', crm:'Customers & visits', beats:'Beat planning',
   sales:'Products & orders', targets:'Targets', reports:'Dashboard & reports', push:'Push notifications',
-  payroll:'Payroll', inventory:'Inventory', leads:'Leads', travel:'Travel', helpdesk:'Helpdesk'
+  payroll:'Payroll', inventory:'Inventory', leads:'Leads', travel:'Travel', helpdesk:'Internal Helpdesk'
 };
 const title=(key:string)=>labels[key]||key.replaceAll('_',' ');
 type Row=Record<string,unknown>;

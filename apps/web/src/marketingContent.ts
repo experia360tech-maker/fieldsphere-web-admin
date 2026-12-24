@@ -1,4 +1,4 @@
-import {Navigation, Clock3, ClipboardCheck, Users, CalendarDays, Wallet, BarChart3, Route, MapPin, Layers, Target, Shield} from 'lucide-react';
+import {Navigation, Clock3, ClipboardCheck, Users, CalendarDays, Wallet, BarChart3, Route, MapPin, Target, Shield} from 'lucide-react';
 
 type Feature = [title:string, summary:string, icon:typeof Users, slug:string, tools:string[], example:string];
 
@@ -21,14 +21,16 @@ export const featureCards: Feature[] = [
   ['Field tasks','Assign work to a team member and check what they completed.',ClipboardCheck,'tasks',
     ['Task assignments','Completion status','Work review'],
     'After a service call, assign a return visit to the technician responsible for the repair. Review the completed task before updating the customer.'],
+  /* Hidden while inventory and ordering are off the sidebar.
   ['Stock & products','Check stock and look up product prices while speaking with a buyer.',Layers,'inventory',
     ['Product categories','Catalog pricing','Stock levels'],
     'When a retailer wants to reorder, find the product by category and check availability before confirming the quantity.'],
   ['Orders & payments','Book customer orders, record payments and see what buyers still owe.',Wallet,'orders',
     ['Order entry','Payment records','Outstanding balances'],
     'If a buyer pays part of an order on delivery, record the amount received. Check the outstanding balance before the next collection visit.'],
+  */
   ['Sales targets','Compare sales with individual and team goals to guide follow-ups.',Target,'targets',
-    ['Individual goals','Team targets','Sales reports'],
+    ['Individual goals','Team targets','Progress tracking'],
     'At the weekly sales meeting, compare each rep’s results with their target. Review open leads together and choose which customers to call next.'],
   ['Leave management','Set leave allowances and review requests alongside team schedules.',CalendarDays,'leaves',
     ['Leave types','Allowances','Approval decisions'],
@@ -44,7 +46,7 @@ export const featureCards: Feature[] = [
 export const publicPages: Record<string, Feature> = {
   solutions:['Solutions for field teams','Sales reps, service crews and office managers each have a different part to play in a customer visit.',Users,'solutions',
     ['Field sales','On-site service','Workforce management'],
-    'Sales teams plan beats and book orders. Service teams document visits and assign follow-up tasks. Managers check coverage, review expenses and compare results with targets.'],
+    'Sales teams plan routes and follow up with leads. Service teams document visits and assign follow-up tasks. Managers check coverage, review expenses and compare results with targets.'],
   integrations:['Maps, notifications & exports','Use location records, device notifications and downloaded reports in your daily routine.',Navigation,'integrations',
     ['Location maps','Push notifications','Report downloads'],
     'Review routes on the map, enable notifications on supported devices and download performance reports for your team’s review.'],
@@ -52,8 +54,8 @@ export const publicPages: Record<string, Feature> = {
     ['Teams','Custom roles','Shift planning'],
     'Add employees and assign their roles. Create a shift, save a customer location and schedule the first visit. After the visit, review the notes and photos with your team.'],
   support:['Get help with FieldSphere','For sign-in or permission issues, contact the person who manages FieldSphere at your company.',Shield,'support',
-    ['Account access','Role permissions','Helpdesk tickets'],
-    'If you can sign in and have Helpdesk access, open a ticket with the screen name, what you tried and any error message. Leave passwords and verification codes out of the ticket.'],
+    ['Account access','Role permissions','Internal Helpdesk tickets'],
+    'If you can sign in and have Internal Helpdesk access, open a ticket with the screen name, what you tried and any error message. Leave passwords and verification codes out of the ticket.'],
 };
 
 type Guide = {
@@ -97,7 +99,7 @@ export const guides: Record<string, Guide> = {
       ['Keep a record of the conversation', 'Add a follow-up note after each call. Include the product discussed, what the buyer needs and when you agreed to call again.'],
       ['Prepare the first visit', 'Convert the qualified lead to a client. In Clients, check the address and map pin, then schedule a visit for the agreed time.'],
     ],
-    related: ['visits','orders'],
+    related: ['visits','beats'],
   },
   visits: {
     heading: 'How to document a customer visit',
@@ -106,7 +108,7 @@ export const guides: Record<string, Guide> = {
       ['Check in at the site', 'In Visits, select the client and link the scheduled plan. Capture your location and add notes or a photo to document the work.'],
       ['Record the outcome', 'Check out and describe the result. For example, record that the buyer requested a price list, then assign a task to send it by the agreed date.'],
     ],
-    related: ['tasks','orders'],
+    related: ['tasks','clients'],
   },
   tasks: {
     heading: 'How to assign work and verify completion',
@@ -117,6 +119,7 @@ export const guides: Record<string, Guide> = {
     ],
     related: ['visits','reports'],
   },
+  /* Hidden while inventory and ordering are off the sidebar.
   inventory: {
     heading: 'How to check availability before taking an order',
     steps: [
@@ -135,14 +138,15 @@ export const guides: Record<string, Guide> = {
     ],
     related: ['inventory','targets'],
   },
+  */
   targets: {
     heading: 'How to review progress against a sales goal',
     steps: [
       ['Choose the period', 'Open Targets and select the period and date you want to review. Use the same period for the sales figures you compare.'],
       ['Compare like with like', 'Check whether the target belongs to a person or a team. Compare that group’s achievement with its goal to find the remaining gap.'],
-      ['Plan the next calls', 'Open Sales Reports to review customer activity. Check Leads for upcoming follow-ups and agree which accounts the rep should contact first.'],
+      ['Plan the next calls', 'Review recent customer visits. Check Leads for upcoming follow-ups and agree which accounts the rep should contact first.'],
     ],
-    related: ['clients','orders'],
+    related: ['clients','visits'],
   },
   leaves: {
     heading: 'How to request leave and arrange coverage',
@@ -172,13 +176,13 @@ export const guides: Record<string, Guide> = {
     related: ['visits','targets'],
   },
   solutions: {
-    heading: 'How three teams handle a customer order',
+    heading: 'How three teams coordinate a customer visit',
     steps: [
-      ['Sales reps plan the route', 'Start in Beat Planning to group nearby customers. At each shop, check stock in Inventory and book the requested products in Orders & Payments.'],
+      ['Sales reps plan the route', 'Start in Beat Planning to group nearby customers. At each stop, record what the customer needs and schedule any follow-up work.'],
       ['Service crews handle follow-ups', 'If the buyer needs an installation, assign a task with a due date. The technician can record the visit outcome and provide a photo of the finished work.'],
-      ['Managers review the day', 'Check unfinished stops and outstanding payments. Compare sales with team targets, then assign the next call to the person who owns the account.'],
+      ['Managers review the day', 'Review missed stops and open tasks, then assign the next call to the person who owns the account.'],
     ],
-    related: ['beats','tasks','orders','targets'],
+    related: ['beats','tasks','visits','targets'],
   },
   integrations: {
     heading: 'How to use maps, alerts and downloaded reports',
@@ -203,7 +207,7 @@ export const guides: Record<string, Guide> = {
     steps: [
       ['If you cannot sign in', 'Check that you are using the email registered by your company. Ask your administrator to confirm the account is active before creating another account.'],
       ['If a menu or action is missing', 'Open My Permissions and check what your role allows. Tell your administrator the exact module and action you need, such as reviewing expense claims.'],
-      ['If a location is out of date', 'Check your connection and the browser’s location permission. If the issue continues, include your device, browser and the last recorded time in a Helpdesk ticket.'],
+      ['If a location is out of date', 'Check your connection and the browser’s location permission. If the issue continues, include your device, browser and the last recorded time in an Internal Helpdesk ticket.'],
     ],
     related: ['tracking','attendance'],
   },

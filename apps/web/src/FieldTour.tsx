@@ -29,9 +29,9 @@ const benefits:Slide[] = [
 ];
 
 const teams:Slide[] = [
-  {label:'Field sales',icon:ShoppingBag,title:'Turn a store visit into an order.',
-    copy:'Plan the day’s beat, check stock with the retailer and book the order on site. Record each payment so the next rep knows what’s due.',
-    feature:'orders',preview:'Order summary',rows:[['Order value','₹12,000'],['Payment received','₹9,000'],['Balance due','₹3,000']]},
+  {label:'Field sales',icon:ShoppingBag,title:'Make every customer visit count.',
+    copy:'Group nearby stops into a route. Record what each customer needs and schedule a follow-up before leaving the site.',
+    feature:'visits',preview:'Today’s visits',rows:[['Planned stops','12'],['Visits completed','9'],['Stops remaining','3']]},
   {label:'Field service',icon:Wrench,title:'Give technicians a clear job to finish.',
     copy:'Assign the repair, set a deadline and specify the proof you need. Review the completed task before following up with the customer.',
     feature:'tasks',preview:'Equipment repair',rows:[['Technician','Assigned'],['Site visit','Completed'],['Repair photo','Attached']]},
