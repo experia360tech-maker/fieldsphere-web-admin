@@ -23,6 +23,14 @@ Open [Sign in](http://localhost:5173/#/login) with an existing backend account. 
 - Product Categories, Products, Orders & Payments, Inventory and Sales Reports are hidden from the sidebar and public feature promotions. Their workspace routes still use existing permissions. Targets and general Reports remain visible to eligible users.
 - GPS sharing requires browser permission and runs while the tab is active. Geofences are circular.
 
+## Profile and sign-out
+
+Company admins, managers and employees can select their avatar in the workspace header and open **Profile & Settings → Change password**. Enter the current password and confirm a different new password of at least eight characters. The backend accepts up to 72 bytes.
+
+The authenticated `PATCH /api/v1/change-password` request sends `current_password`, `password` and `password_confirmation`. On success, Laravel revokes all API sessions. The app clears its token and displays a confirmation on the sign-in screen.
+
+**Sign out** in the sidebar and avatar menu opens the same confirmation dialog. Cancel or press Escape to stay signed in.
+
 ## Verification and deployment
 
 ```sh

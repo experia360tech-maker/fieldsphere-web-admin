@@ -1,0 +1,27 @@
+.fs-account {position:relative}
+.fs-account .fs-user-avatar {border:0;cursor:pointer}
+.fs-account .fs-user-avatar[aria-expanded=true] {box-shadow:0 0 0 3px #ffffff66}
+.fs-account-menu,.fs-account-dialog {background:#fff;color:#201e40;box-shadow:0 18px 56px #1c13482b;overflow-wrap:anywhere}
+.fs-account-menu {position:absolute;right:0;top:calc(100% + 12px);width:min(270px,90vw);border:1px solid #e7e6f4;border-radius:16px;padding:8px;font-size:14px}
+.fs-account-menu>div {padding:12px;border-bottom:1px solid #ebeaf5;margin-bottom:5px}
+.fs-account-menu small,.fs-account-summary small {display:block;color:#655f7e;margin-top:4px}
+.fs-account-menu button {display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;color:inherit;font-weight:600;border:0;background:white;border-radius:10px}
+.fs-account-menu button:last-child {color:#af3047}
+.fs-account-menu button:hover,.fs-account-menu button:focus-visible {background:#f5f3ff}
+.fs-account-dialog {margin:auto;border:0;border-radius:20px;padding:24px;width:min(460px,92vw);max-height:90dvh;overflow:auto;font-size:14px}
+.fs-account-dialog::backdrop {background:#14113088;backdrop-filter:blur(3px)}
+.fs-account-dialog header,.fs-account-dialog footer,.fs-account-dialog h3 {display:flex;align-items:center;gap:10px}
+.fs-account-dialog header {justify-content:space-between}
+.fs-account-dialog h2 {font-size:21px;font-weight:750;margin:0}
+.fs-account-dialog h3 {font-size:16px;font-weight:700;margin:18px 0 6px}
+.fs-account-dialog p {color:#625d78;line-height:1.55;margin:8px 0}
+.fs-account-summary {padding:14px;background:#f5f3ff;border-radius:12px;margin-top:14px}
+.fs-account-dialog fieldset {padding:0;margin:0;border:none;min-width:0}
+.fs-account-dialog .fs-field {margin-top:15px}
+.fs-account-dialog .fs-password input {padding:12px 48px 12px 12px;border:1px solid #dbd9ea;border-radius:10px;font-size:16px}
+.fs-account-dialog input:focus {outline:3px solid #ece8ff;border-color:var(--purple)}
+.fs-account-dialog input[aria-invalid=true] {border-color:#bf3949}
+.fs-account-dialog .fs-password small {color:#a3273c;font-size:12px}
+.fs-account-dialog footer {margin-top:22px;justify-content:flex-end}
+.fs-account-dialog footer .fs-btn {width:auto}
+@media(max-width:480px){.fs-account-dialog {padding:18px}.fs-account-dialog footer .fs-btn {padding:12px}}
