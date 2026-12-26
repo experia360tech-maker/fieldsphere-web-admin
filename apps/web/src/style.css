@@ -116,3 +116,28 @@
 .fs-loading-screen p {color:#5f6981}
 @keyframes workspace-spin {to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fs-workspace-loader::after{animation:none}}
+
+@keyframes panel-arrive {
+  from { opacity:0; translate:0 12px }
+}
+@keyframes drawer-arrive {
+  from { translate:100% 0 }
+}
+@keyframes backdrop-arrive {
+  from { opacity:0 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fs-login-visual > h1, .fs-login-visual > p, .fs-auth-card {
+    animation:panel-arrive .45s ease-out backwards;
+  }
+  .fs-login-visual > p { animation-delay:.08s }
+  .fs-auth-card { animation-delay:.12s }
+  .fs-drawer-backdrop { animation:backdrop-arrive .18s ease-out }
+  .fs-drawer { animation:drawer-arrive .3s cubic-bezier(.22,1,.36,1) }
+  .fs-stats > .fs-stat { animation:panel-arrive .32s ease-out backwards }
+  .fs-stats > .fs-stat:nth-child(2) { animation-delay:.05s }
+  .fs-stats > .fs-stat:nth-child(3) { animation-delay:.1s }
+  .fs-stats > .fs-stat:nth-child(4) { animation-delay:.15s }
+  .fs-action-card .fs-action-arrow { transition:translate .2s ease-out }
+  .fs-action-card:is(:hover,:focus-visible) .fs-action-arrow { translate:3px 0 }
+}
